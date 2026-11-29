@@ -11,6 +11,7 @@ import { buildDeterministicNarrative } from './projection-narrative.js';
 import { formatMoney } from './calculator-engine.js';
 import { renderTrendChart } from './svg-chart.js';
 import { renderNetworkFooter } from './network-footer.js';
+import { initGa4Consent } from './ga4-consent.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -138,3 +139,5 @@ initProjectionPage().catch((err) => {
     errorBox.textContent = `Error cargando proyeccion: ${err.message}`;
   }
 });
+
+initGa4Consent();

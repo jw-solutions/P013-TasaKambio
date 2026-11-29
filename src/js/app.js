@@ -11,6 +11,7 @@ import { addDaysIso, projectToTargetDate } from './projection-engine.js';
 import { buildDeterministicNarrative } from './projection-narrative.js';
 import { renderTrendChart } from './svg-chart.js';
 import { renderNetworkFooter } from './network-footer.js';
+import { initGa4Consent } from './ga4-consent.js';
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -194,3 +195,5 @@ initHome().catch((err) => {
     statusBadge.textContent = `Error de inicializacion: ${err.message}`;
   }
 });
+
+initGa4Consent();
