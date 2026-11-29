@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
+  <meta name="description" content="{{DESCRIPTION}}">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="{{TITLE}}">
+  <meta property="og:description" content="{{DESCRIPTION}}">
+  <meta property="og:url" content="{{CANONICAL_URL}}">
+  <meta property="og:image" content="{{OG_IMAGE_URL}}">
+  <link rel="canonical" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="es" href="{{CANONICAL_URL}}">
+  <link rel="alternate" hreflang="x-default" href="{{CANONICAL_URL}}">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/favicon.svg">
+  <link rel="icon" href="../../assets/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+  <title>{{TITLE}} — {{BRAND_NAME}}</title>
+  <link rel="stylesheet" href="../../src/styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div class="brand-block">
+        <a class="brand-link" href="../../index.html" aria-label="{{BRAND_NAME}} Inicio">
+          <img class="brand-wordmark" src="../../assets/brand/wordmark.svg" alt="{{BRAND_NAME}}" width="164" height="32">
+        </a>
+        <span class="brand-badge">Articulos</span>
+      </div>
+      <nav class="main-nav" aria-label="Navegacion principal">
+        <a class="nav-link" href="../../index.html">Calculadora</a>
+        <a class="nav-link" href="../../proyeccion.html">Historial y Proyeccion X</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-stack">
+    <article class="panel">
+      <header class="panel-head">
+        <div>
+          <p class="eyebrow">{{TAG}} · {{DATE_LABEL}}</p>
+          <h1 class="page-title">{{TITLE}}</h1>
+        </div>
+      </header>
+      <div class="narrative-card">
+{{BODY_HTML}}
+      </div>
+      <p class="disclaimer-box" role="note">Contenido informativo y educativo del ecosistema JW Solutions. No constituye asesoria financiera.</p>
+    </article>
+  </main>
+
+  <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions"></footer>
+</body>
+</html>

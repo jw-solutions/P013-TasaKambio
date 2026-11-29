@@ -1,0 +1,220 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectId": "P013-TasaKambio",
+  "environment": "staging-local",
+  "brand": {
+    "workingName": "RateCents",
+    "brandGateStatus": "APPROVED_SUBDOMAIN",
+    "brandGateNotes": "Compuerta cerrada para marca comercial RateCents en subdominio ratecents.jw-solutions.com. Sin colision fintech/remesas activa ni conflicto interno en jw-solutions.com. Habilita Fase 2 (Manual de Marca y activos graficos).",
+    "domain": "ratecents.jw-solutions.com",
+    "canonicalBaseUrl": "https://ratecents.jw-solutions.com",
+    "identityLocked": true,
+    "defaultLocale": "es-VE",
+    "supportedLocales": ["es", "en"]
+  },
+  "vpsConstraints": {
+    "host": "107.172.159.114",
+    "memoryHigh": "512M",
+    "memoryMax": "768M",
+    "renderingStrategy": "static-html-and-client-execution",
+    "residentBackendRequired": false
+  },
+  "securityAndCompliance": {
+    "allowUnsafeInnerHTML": false,
+    "allowInlineStyles": false,
+    "wcagTarget": "2.2-AA",
+    "cspStrict": true,
+    "excludedSections": [
+      "tasas-de-cambio-bcv-hoy",
+      "comision-para-retiro-de-dolares-en-bancos"
+    ]
+  },
+  "cache": {
+    "storagePrefix": "p013_tk_cache_v1",
+    "ratesTtlMs": 900000,
+    "historyTtlMs": 3600000,
+    "minRefreshIntervalMs": 120000,
+    "staleWhileRevalidateMs": 86400000,
+    "requestTimeoutMs": 9000
+  },
+  "dataSources": {
+    "venezuelaPrimary": {
+      "provider": "DolarApi VE",
+      "baseUrl": "https://ve.dolarapi.com/v1",
+      "endpoints": {
+        "usd": "/dolares",
+        "eur": "/euros"
+      },
+      "enabled": true
+    },
+    "globalReference": {
+      "provider": "Open Exchange Rates Public Mirror (configurable)",
+      "baseUrl": "https://open.er-api.com/v6/latest/USD",
+      "enabled": true
+    }
+  },
+  "markets": {
+    "baseCountry": "VE",
+    "defaultFrom": "USD",
+    "defaultTo": "VES",
+    "defaultVeReference": "bcv",
+    "veReferences": [
+      {
+        "id": "bcv",
+        "currency": "USD",
+        "sourceField": "oficial",
+        "endpoint": "usd",
+        "label": "Oficial BCV",
+        "description": "Dolar oficial · Banco Central de Venezuela",
+        "fallbackRate": 54.50
+      },
+      {
+        "id": "eur_bcv",
+        "currency": "EUR",
+        "sourceField": "oficial",
+        "endpoint": "eur",
+        "label": "Euro BCV",
+        "description": "Euro oficial · Banco Central de Venezuela",
+        "fallbackRate": 58.90
+      },
+      {
+        "id": "p2p",
+        "currency": "USD",
+        "sourceField": "paralelo",
+        "endpoint": "usd",
+        "label": "Referencia P2P / Paralelo",
+        "description": "Referencia de mercado digital / P2P",
+        "fallbackRate": 62.40
+      },
+      {
+        "id": "avg",
+        "currency": "USD",
+        "sourceField": "calculated",
+        "endpoint": null,
+        "label": "Promedio Referencial",
+        "description": "Media aritmetica de BCV y P2P",
+        "fallbackRate": 58.45
+      }
+    ],
+    "currencies": [
+      {
+        "code": "VES",
+        "name": "Bolivar venezolano",
+        "country": "Venezuela",
+        "countryCode": "VE",
+        "symbol": "Bs.",
+        "decimals": 2,
+        "enabled": true,
+        "usdFallbackRate": 54.50
+      },
+      {
+        "code": "USD",
+        "name": "Dolar estadounidense",
+        "country": "Estados Unidos / Referencia VE",
+        "countryCode": "US",
+        "symbol": "$",
+        "decimals": 2,
+        "enabled": true,
+        "usdFallbackRate": 1.0
+      },
+      {
+        "code": "EUR",
+        "name": "Euro",
+        "country": "Espana / Eurozona",
+        "countryCode": "ES",
+        "symbol": "€",
+        "decimals": 2,
+        "enabled": true,
+        "usdFallbackRate": 0.925
+      },
+      {
+        "code": "COP",
+        "name": "Peso colombiano",
+        "country": "Colombia",
+        "countryCode": "CO",
+        "symbol": "COP$",
+        "decimals": 2,
+        "enabled": true,
+        "usdFallbackRate": 4180.0
+      },
+      {
+        "code": "CLP",
+        "name": "Peso chileno",
+        "country": "Chile",
+        "countryCode": "CL",
+        "symbol": "CLP$",
+        "decimals": 2,
+        "enabled": true,
+        "usdFallbackRate": 955.0
+      },
+      {
+        "code": "PEN",
+        "name": "Sol peruano",
+        "country": "Peru",
+        "countryCode": "PE",
+        "symbol": "S/",
+        "decimals": 2,
+        "enabled": true,
+        "usdFallbackRate": 3.74
+      }
+    ]
+  },
+  "projection": {
+    "minHorizonDays": 1,
+    "maxHorizonDays": 180,
+    "defaultHorizonDays": 30,
+    "dampingFactor": 0.85,
+    "volatilityMultiplier": 1.0,
+    "narrativeMode": "separated-deterministic-plus-optional-ai",
+    "disclaimer": "Aviso informativo: las proyecciones y escenarios a fecha futura son estimaciones estadisticas basadas en datos historicos de referencia. No constituyen asesoria financiera, recomendacion de inversion ni garantia de tasa futura."
+  },
+  "posts": {
+    "enabled": true,
+    "outputDir": "posts",
+    "manifestPath": "content/posts-manifest.json",
+    "configPath": "content/posts-config.json",
+    "maxFeatured": 12,
+    "topicFocus": "Temas de interes y casos practicos vinculados a los proyectos activos de JW Solutions (excluyendo P014-SeguBot hasta disponibilidad comercial)."
+  },
+  "ecosystemLinks": {
+    "p013SelfActive": false,
+    "outboundToP013Enabled": false,
+    "excludedProjects": ["P014-SeguBot"],
+    "networkTitle": "Explore More jw-solutions",
+    "networkSubtitle": "Herramientas y plataformas activas del ecosistema JW Solutions",
+    "networkItems": [
+      {
+        "id": "P001-jw-solutions-website",
+        "name": "JW Solutions",
+        "description": "Consultoria en BI, automatizacion con IA y analitica para PYMEs.",
+        "url": "https://jw-solutions.com/",
+        "status": "active",
+        "showInFooter": true
+      },
+      {
+        "id": "P012-jw-solutions-Formatter",
+        "name": "Code Formatter & Auto-Doc AI",
+        "description": "Formateador determinista, diagnostico sintactico y documentacion automatica con IA en 10 lenguajes.",
+        "url": "https://formatter.jw-solutions.com/",
+        "status": "active",
+        "showInFooter": true
+      },
+      {
+        "id": "P011-jw-solutions-CodeLabStudio",
+        "name": "CodeLab Studio",
+        "description": "Academia interactiva de codigo limpio con rutas profesionales, retos en el navegador y certificados verificables.",
+        "url": "https://codelab.jw-solutions.com/",
+        "status": "active",
+        "showInFooter": true
+      },
+      {
+        "id": "P013-TasaKambio",
+        "name": "RateCents (Pre-despliegue)",
+        "description": "Calculadora cambiaria y proyeccion referencial enfocada en Venezuela.",
+        "url": null,
+        "status": "pending_deploy",
+        "showInFooter": false
+      }
+    ]
+  }
+}

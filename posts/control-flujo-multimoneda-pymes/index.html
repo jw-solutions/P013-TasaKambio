@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
+  <meta name="description" content="Guia practica para normalizar operaciones en VES, USD, EUR y divisas regionales con trazabilidad de tasa y reportes accionables.">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Como estructurar el control de flujo multimoneda en PYMEs sin sobrecargar planillas">
+  <meta property="og:description" content="Guia practica para normalizar operaciones en VES, USD, EUR y divisas regionales con trazabilidad de tasa y reportes accionables.">
+  <meta property="og:url" content="https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/">
+  <meta property="og:image" content="https://ratecents.jw-solutions.com/assets/brand/og-default.png">
+  <link rel="canonical" href="https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/">
+  <link rel="alternate" hreflang="es" href="https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/">
+  <link rel="alternate" hreflang="x-default" href="https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/">
+  <link rel="icon" type="image/svg+xml" href="../../assets/brand/favicon.svg">
+  <link rel="icon" href="../../assets/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
+  <title>Como estructurar el control de flujo multimoneda en PYMEs sin sobrecargar planillas — RateCents</title>
+  <link rel="stylesheet" href="../../src/styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div class="brand-block">
+        <a class="brand-link" href="../../index.html" aria-label="RateCents Inicio">
+          <img class="brand-wordmark" src="../../assets/brand/wordmark.svg" alt="RateCents" width="164" height="32">
+        </a>
+        <span class="brand-badge">Articulos</span>
+      </div>
+      <nav class="main-nav" aria-label="Navegacion principal">
+        <a class="nav-link" href="../../index.html">Calculadora</a>
+        <a class="nav-link" href="../../proyeccion.html">Historial y Proyeccion X</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-stack">
+    <article class="panel">
+      <header class="panel-head">
+        <div>
+          <p class="eyebrow">Business Intelligence · 2026-11-29</p>
+          <h1 class="page-title">Como estructurar el control de flujo multimoneda en PYMEs sin sobrecargar planillas</h1>
+        </div>
+      </header>
+      <div class="narrative-card">
+        <h2>El problema de mezclar tasas sin marca de tiempo</h2>
+        <p>Cuando una PYME opera entre bolivar venezolano (VES), dolar estadounidense (USD) y divisas regionales como COP, CLP, PEN o EUR, el error mas costoso no es la volatilidad en si, sino registrar montos convertidos sin conservar la tasa aplicada ni la fecha exacta de la operacion.</p>
+        <h2>Modelo minimo recomendado para tesoreria y BI</h2>
+        <p>Desde el enfoque de analitica aplicada de JW Solutions, todo registro financiero multimoneda deberia separar monto original, codigo ISO de divisa, referencia utilizada y fecha de corte.</p>
+        <ul><li>Guardar siempre el monto en moneda origen junto al codigo ISO (VES, USD, EUR, COP, CLP, PEN).</li><li>Registrar la referencia de tasa aplicada y su marca temporal para auditorias y conciliaciones.</li><li>Separar escenarios estimativos de caja de los saldos contables reales.</li></ul>
+        <h2>Del dato limpio al tablero ejecutivo</h2>
+        <p>Una vez estandarizada la captura, herramientas de Business Intelligence y automatizacion permiten consolidar margenes reales, comparar desviaciones cambiarias y proyectar necesidades de liquidez sin reprocesos manuales.</p>
+      </div>
+      <p class="disclaimer-box" role="note">Contenido informativo y educativo del ecosistema JW Solutions. No constituye asesoria financiera.</p>
+    </article>
+  </main>
+
+  <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions"></footer>
+</body>
+</html>

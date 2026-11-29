@@ -1,0 +1,33 @@
+{
+  "slug": "control-flujo-multimoneda-pymes",
+  "date": "2026-11-29",
+  "tag": "Business Intelligence",
+  "project_ref": "P001-jw-solutions-website",
+  "title": "Como estructurar el control de flujo multimoneda en PYMEs sin sobrecargar planillas",
+  "description": "Guia practica para normalizar operaciones en VES, USD, EUR y divisas regionales con trazabilidad de tasa y reportes accionables.",
+  "body": [
+    {
+      "h": "El problema de mezclar tasas sin marca de tiempo",
+      "p": [
+        "Cuando una PYME opera entre bolivar venezolano (VES), dolar estadounidense (USD) y divisas regionales como COP, CLP, PEN o EUR, el error mas costoso no es la volatilidad en si, sino registrar montos convertidos sin conservar la tasa aplicada ni la fecha exacta de la operacion."
+      ]
+    },
+    {
+      "h": "Modelo minimo recomendado para tesoreria y BI",
+      "p": [
+        "Desde el enfoque de analitica aplicada de JW Solutions, todo registro financiero multimoneda deberia separar monto original, codigo ISO de divisa, referencia utilizada y fecha de corte."
+      ],
+      "ul": [
+        "Guardar siempre el monto en moneda origen junto al codigo ISO (VES, USD, EUR, COP, CLP, PEN).",
+        "Registrar la referencia de tasa aplicada y su marca temporal para auditorias y conciliaciones.",
+        "Separar escenarios estimativos de caja de los saldos contables reales."
+      ]
+    },
+    {
+      "h": "Del dato limpio al tablero ejecutivo",
+      "p": [
+        "Una vez estandarizada la captura, herramientas de Business Intelligence y automatizacion permiten consolidar margenes reales, comparar desviaciones cambiarias y proyectar necesidades de liquidez sin reprocesos manuales."
+      ]
+    }
+  ]
+}

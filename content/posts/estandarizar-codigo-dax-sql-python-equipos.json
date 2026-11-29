@@ -1,0 +1,33 @@
+{
+  "slug": "estandarizar-codigo-dax-sql-python-equipos",
+  "date": "2026-11-29",
+  "tag": "Calidad de Codigo",
+  "project_ref": "P012-jw-solutions-Formatter",
+  "title": "Por que estandarizar codigo DAX, SQL y Python acelera los reportes financieros y de BI",
+  "description": "Buenas practicas para limpiar, formatear y documentar consultas y scripts analiticos en equipos que procesan indicadores economicos.",
+  "body": [
+    {
+      "h": "El costo oculto del codigo sin formato en analitica",
+      "p": [
+        "En equipos que mantienen modelos de Power BI, consultas SQL de conciliacion y scripts Python de carga de tasas, la deuda tecnica rara vez nace de un algoritmo complejo: suele empezar por medidas DAX ilegibles, columnas ambiguas y funciones sin documentacion."
+      ]
+    },
+    {
+      "h": "Tres reglas practicas de estandarizacion inmediata",
+      "p": [
+        "Aplicar formato consistente y documentacion minima reduce errores al auditar formulas financieras y acorta el tiempo de revision entre analistas."
+      ],
+      "ul": [
+        "Separar variables intermedias en DAX (VAR / RETURN) con nombres explicitos de moneda y periodo.",
+        "Normalizar sangria, alias de tablas y comentarios de proposito en consultas SQL criticas.",
+        "Automatizar el formateo y la documentacion base con herramientas especializadas como Code Formatter & Auto-Doc AI de JW Solutions."
+      ]
+    },
+    {
+      "h": "Impacto directo en mantenibilidad y auditoria",
+      "p": [
+        "Cuando cada script y medida sigue una convencion uniforme, cualquier cambio en fuentes de datos o reglas de negocio puede revisarse en minutos con menor riesgo de regresiones silenciosas."
+      ]
+    }
+  ]
+}

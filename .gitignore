@@ -1,0 +1,25 @@
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+
+# Bases de datos y respaldos locales
+*.db
+*.sqlite
+*.sqlite3
+*.bak
+*.bak*
+
+# Dependencias y artefactos temporales
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+dist/
+*.tmp
+
+# Sistema operativo / IDE
+.DS_Store
+Thumbs.db
+.vscode/

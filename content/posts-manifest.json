@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "project": "P013-TasaKambio",
+  "posts": [
+    {
+      "slug": "control-flujo-multimoneda-pymes",
+      "status": "COMPILED",
+      "published_at": "2026-11-29T14:00:00Z",
+      "canonical_url": "https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/",
+      "project_ref": "P001-jw-solutions-website",
+      "event_id": "p013-post-20261129-control-flujo-multimoneda-pymes"
+    },
+    {
+      "slug": "estandarizar-codigo-dax-sql-python-equipos",
+      "status": "COMPILED",
+      "published_at": "2026-11-29T14:00:00Z",
+      "canonical_url": "https://ratecents.jw-solutions.com/posts/estandarizar-codigo-dax-sql-python-equipos/",
+      "project_ref": "P012-jw-solutions-Formatter",
+      "event_id": "p013-post-20261129-estandarizar-codigo-dax-sql-python-equipos"
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ve.dolarapi.com https://open.er-api.com; style-src 'self'; script-src 'self'; img-src 'self' data:; base-uri 'self'; form-action 'self'; frame-ancestors 'none';">
+  <meta name="description" content="RateCents: historial referencial y proyeccion estadistica a fecha futura X con escenarios conservador, base y superior. Informativo, no asesoria financiera.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://ratecents.jw-solutions.com/proyeccion.html">
+  <link rel="alternate" hreflang="es" href="https://ratecents.jw-solutions.com/proyeccion.html">
+  <link rel="alternate" hreflang="x-default" href="https://ratecents.jw-solutions.com/proyeccion.html">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ratecents.jw-solutions.com/proyeccion.html">
+  <meta property="og:title" content="Historial y Proyeccion X — RateCents">
+  <meta property="og:description" content="Escenarios estadisticos de referencia hacia fecha futura X con separacion calculo/narrativa.">
+  <meta property="og:image" content="https://ratecents.jw-solutions.com/assets/brand/og-default.png">
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
+  <link rel="icon" href="./assets/brand/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png">
+  <title>Historial y Proyeccion X — RateCents</title>
+  <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+
+  <header class="site-header">
+    <div class="container site-header__inner">
+      <div class="brand-block">
+        <a class="brand-link" href="./index.html" aria-label="RateCents Inicio">
+          <img class="brand-wordmark" src="./assets/brand/wordmark.svg" alt="RateCents" width="164" height="32">
+        </a>
+        <span class="brand-badge">Proyeccion referencial</span>
+      </div>
+      <nav class="main-nav" aria-label="Navegacion principal">
+        <a class="nav-link" href="./index.html">Calculadora</a>
+        <a class="nav-link nav-link--active" href="./proyeccion.html" aria-current="page">Historial y Proyeccion X</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container main-stack">
+    <section class="panel" aria-labelledby="proj-heading">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Analisis ligero en cliente</p>
+          <h1 id="proj-heading" class="page-title">Historial y Proyeccion a Fecha Futura X</h1>
+        </div>
+      </div>
+
+      <p id="proj-disclaimer" class="disclaimer-box" role="note"></p>
+
+      <div class="proj-controls">
+        <div class="field">
+          <label class="field__label" for="proj-ve-ref">Referencia cambiaria</label>
+          <select id="proj-ve-ref" class="field__control"></select>
+        </div>
+        <div class="field">
+          <label class="field__label" for="proj-target-date">Fecha futura objetivo (X)</label>
+          <input id="proj-target-date" class="field__control" type="date">
+        </div>
+      </div>
+
+      <p id="proj-error" class="error-box" role="alert" hidden></p>
+
+      <div id="proj-chart" class="chart-frame"></div>
+
+      <div id="proj-scenarios" class="scenarios-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="narrative-heading">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Capa narrativa desacoplada del modelo</p>
+          <h2 id="narrative-heading" class="section-title">Lectura e interpretacion de escenarios</h2>
+        </div>
+      </div>
+      <div class="narrative-card">
+        <h3 id="proj-narrative-headline" class="narrative-card__headline"></h3>
+        <p id="proj-narrative-summary" class="narrative-card__text"></p>
+        <p id="proj-narrative-band" class="narrative-card__text"></p>
+        <p id="proj-narrative-method" class="muted-note"></p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="checkpoints-heading">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Trayectoria por hitos</p>
+          <h2 id="checkpoints-heading" class="section-title">Tabla de escenarios hacia fecha X</h2>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Fecha</th>
+              <th scope="col">Horizonte</th>
+              <th scope="col">Conservador</th>
+              <th scope="col">Base</th>
+              <th scope="col">Superior</th>
+            </tr>
+          </thead>
+          <tbody id="proj-checkpoints-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions"></footer>
+
+  <script type="module" src="./src/js/projection-page.js"></script>
+</body>
+</html>

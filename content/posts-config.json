@@ -1,0 +1,37 @@
+{
+  "version": "1.0.0",
+  "outputDir": "posts",
+  "draftsDir": "content/drafts",
+  "sourcesDir": "content/posts",
+  "manifestPath": "content/posts-manifest.json",
+  "featured": {
+    "max": 12,
+    "order": "date_desc",
+    "overflow": "archive_oldest"
+  },
+  "excludedSlugs": [
+    "tasas-de-cambio-bcv-hoy",
+    "comision-para-retiro-de-dolares-en-bancos"
+  ],
+  "excludedProjects": [
+    "P014-SeguBot"
+  ],
+  "topicPillars": [
+    {
+      "projectId": "P001-jw-solutions-website",
+      "pillar": "Business Intelligence, control financiero multimoneda y automatizacion para PYMEs"
+    },
+    {
+      "projectId": "P012-jw-solutions-Formatter",
+      "pillar": "Calidad de codigo, estandarizacion DAX/SQL/Python y automatizacion de documentacion tecnica"
+    },
+    {
+      "projectId": "P011-jw-solutions-CodeLabStudio",
+      "pillar": "Formacion practica en programacion, logica computacional y productividad para equipos tecnicos"
+    },
+    {
+      "projectId": "P015-VideoAIComposer",
+      "pillar": "Produccion audiovisual asistida por IA para comunicacion financiera y educativa"
+    }
+  ]
+}
