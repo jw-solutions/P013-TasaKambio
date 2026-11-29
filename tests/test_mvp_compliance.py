@@ -18,13 +18,18 @@ class TestP013MvpCompliance(unittest.TestCase):
         cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
 
         self.assertEqual(cfg["projectId"], "P013-TasaKambio")
+        self.assertEqual(cfg["environment"], "production")
         self.assertEqual(cfg["brand"]["workingName"], "RateCents")
         self.assertEqual(cfg["brand"]["brandGateStatus"], "APPROVED_SUBDOMAIN")
         self.assertEqual(cfg["brand"]["domain"], "ratecents.jw-solutions.com")
         self.assertEqual(cfg["brand"]["canonicalBaseUrl"], "https://ratecents.jw-solutions.com")
-        self.assertFalse(cfg["ecosystemLinks"]["p013SelfActive"])
-        self.assertFalse(cfg["ecosystemLinks"]["outboundToP013Enabled"])
-        self.assertIn("P014-SeguBot", cfg["ecosystemLinks"]["excludedProjects"])
+        self.assertTrue(cfg["ecosystemLinks"]["p013SelfActive"])
+        self.assertTrue(cfg["ecosystemLinks"]["outboundToP013Enabled"])
+
+        raw_cfg_lower = cfg_path.read_text(encoding="utf-8").lower()
+        self.assertNotIn("segubot", raw_cfg_lower)
+        self.assertNotIn("p014", raw_cfg_lower)
+        self.assertTrue((ROOT / "_headers").exists(), "Debe existir _headers en raiz para Cloudflare Pages")
 
         excluded_sections = set(cfg["securityAndCompliance"]["excludedSections"])
         self.assertIn("tasas-de-cambio-bcv-hoy", excluded_sections)

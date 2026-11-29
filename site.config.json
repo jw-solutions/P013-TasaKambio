@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "projectId": "P013-TasaKambio",
-  "environment": "staging-local",
+  "environment": "production",
   "brand": {
     "workingName": "RateCents",
     "brandGateStatus": "APPROVED_SUBDOMAIN",
@@ -174,12 +174,12 @@
     "manifestPath": "content/posts-manifest.json",
     "configPath": "content/posts-config.json",
     "maxFeatured": 12,
-    "topicFocus": "Temas de interes y casos practicos vinculados a los proyectos activos de JW Solutions (excluyendo P014-SeguBot hasta disponibilidad comercial)."
+    "topicFocus": "Temas de interes y casos practicos vinculados a las plataformas activas del ecosistema JW Solutions."
   },
   "ecosystemLinks": {
-    "p013SelfActive": false,
-    "outboundToP013Enabled": false,
-    "excludedProjects": ["P014-SeguBot"],
+    "p013SelfActive": true,
+    "outboundToP013Enabled": true,
+    "excludedProjects": [],
     "networkTitle": "Explore More jw-solutions",
     "networkSubtitle": "Herramientas y plataformas activas del ecosistema JW Solutions",
     "networkItems": [
@@ -209,10 +209,10 @@
       },
       {
         "id": "P013-TasaKambio",
-        "name": "RateCents (Pre-despliegue)",
+        "name": "RateCents",
         "description": "Calculadora cambiaria y proyeccion referencial enfocada en Venezuela.",
-        "url": null,
-        "status": "pending_deploy",
+        "url": "https://ratecents.jw-solutions.com/",
+        "status": "active",
         "showInFooter": false
       }
     ]
