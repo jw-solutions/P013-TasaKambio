@@ -2,7 +2,7 @@
   "slug": "estandarizar-codigo-dax-sql-python-equipos",
   "date": "2026-11-29",
   "tag": "Calidad de Codigo",
-  "project_ref": "P012-jw-solutions-Formatter",
+  "project_ref": "Code Formatter",
   "title": "Por que estandarizar codigo DAX, SQL y Python acelera los reportes financieros y de BI",
   "description": "Buenas practicas para limpiar, formatear y documentar consultas y scripts analiticos en equipos que procesan indicadores economicos.",
   "body": [

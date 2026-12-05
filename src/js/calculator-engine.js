@@ -4,15 +4,17 @@
  * Escalable por configuracion: agregar un pais solo requiere anadirlo en site.config.json.
  */
 
+import { MAX_INPUT_BYTES_UTF8, utf8ByteLength } from './dom-safe.js';
+
 const MAX_SAFE_AMOUNT = 1e15;
 
 /**
  * Parsea montos en formato es-VE o internacional (soporta coma decimal y punto de miles).
- * Rechaza explicitamente montos negativos o fuera de rango seguro IEEE 754.
+ * Rechaza explicitamente entradas > 16 KB UTF-8, montos negativos o fuera de rango seguro IEEE 754.
  */
 export function parseAmount(raw) {
   const rawStr = String(raw ?? '').trim();
-  if (!rawStr || rawStr.includes('-')) return null;
+  if (!rawStr || utf8ByteLength(rawStr) > MAX_INPUT_BYTES_UTF8 || rawStr.includes('-')) return null;
 
   let cleaned = rawStr.replace(/\s+/g, '').replace(/[^0-9,.]/g, '');
   if (!cleaned) return null;

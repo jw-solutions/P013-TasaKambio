@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "outputDir": "posts",
   "draftsDir": "content/drafts",
   "sourcesDir": "content/posts",
@@ -13,25 +13,23 @@
     "tasas-de-cambio-bcv-hoy",
     "comision-para-retiro-de-dolares-en-bancos"
   ],
-  "excludedProjects": [
-    "P014-SeguBot"
-  ],
+  "excludedProjects": [],
   "topicPillars": [
     {
-      "projectId": "P001-jw-solutions-website",
+      "product": "JW Solutions",
       "pillar": "Business Intelligence, control financiero multimoneda y automatizacion para PYMEs"
     },
     {
-      "projectId": "P012-jw-solutions-Formatter",
+      "product": "Code Formatter",
       "pillar": "Calidad de codigo, estandarizacion DAX/SQL/Python y automatizacion de documentacion tecnica"
     },
     {
-      "projectId": "P011-jw-solutions-CodeLabStudio",
+      "product": "CodeLab Studio",
       "pillar": "Formacion practica en programacion, logica computacional y productividad para equipos tecnicos"
     },
     {
-      "projectId": "P015-VideoAIComposer",
-      "pillar": "Produccion audiovisual asistida por IA para comunicacion financiera y educativa"
+      "product": "RateCents",
+      "pillar": "Precision cambiaria, gestion de tesoreria multimoneda y analitica referencial"
     }
   ]
 }

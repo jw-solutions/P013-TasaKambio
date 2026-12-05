@@ -1,12 +1,17 @@
 /**
- * Módulo de carga y validación de configuración modular (site.config.json).
- * Desacopla dominio, estado de Compuerta de Marca, mercados, caché TTL y enlaces del ecosistema.
+ * Modulo de carga y validacion de configuracion modular (site.config.json).
+ * Desacopla dominio, marca, mercados, cache TTL y enlaces del ecosistema.
  */
 
 const REQUIRED_EXCLUDED_SECTIONS = Object.freeze([
   'tasas-de-cambio-bcv-hoy',
   'comision-para-retiro-de-dolares-en-bancos'
 ]);
+
+export const DEFAULT_ISOLATION_FLAGS = Object.freeze({
+  p013SelfActive: false,
+  outboundToP013Enabled: false
+});
 
 export function validateSiteConfig(cfg) {
   const errors = [];
@@ -36,13 +41,13 @@ export function validateSiteConfig(cfg) {
   const networkItems = Array.isArray(cfg.ecosystemLinks?.networkItems)
     ? cfg.ecosystemLinks.networkItems
     : [];
-  const selfProjectId = String(cfg.projectId || 'P013-TasaKambio');
+  const excludedIds = new Set(
+    (cfg.ecosystemLinks?.excludedProjects || []).map((s) => String(s).toLowerCase())
+  );
   for (const item of networkItems) {
-    if (String(item.id || '').toLowerCase().includes('segubot') || String(item.url || '').toLowerCase().includes('segubot')) {
-      errors.push('P014-SeguBot esta estrictamente excluido de ecosystemLinks.networkItems.');
-    }
-    if (item.id === selfProjectId && item.showInFooter && !cfg.ecosystemLinks?.p013SelfActive) {
-      errors.push(`${selfProjectId} no puede mostrarse activo mientras p013SelfActive sea false.`);
+    const idLower = String(item?.id || '').toLowerCase();
+    if (excludedIds.has(idLower)) {
+      errors.push(`Elemento excluido presente en ecosystemLinks.networkItems: ${item.id}`);
     }
   }
   return errors;
@@ -87,17 +92,13 @@ export function getActiveCurrencies(cfg) {
 }
 
 export function getSafeNetworkItems(cfg) {
-  const excludedIds = new Set((cfg?.ecosystemLinks?.excludedProjects || []).map((s) => String(s).toLowerCase()));
-  const selfActive = Boolean(cfg?.ecosystemLinks?.p013SelfActive);
-  const selfIdLower = String(cfg?.projectId || 'P013-TasaKambio').toLowerCase();
+  const excludedIds = new Set(
+    (cfg?.ecosystemLinks?.excludedProjects || []).map((s) => String(s).toLowerCase())
+  );
   return (cfg?.ecosystemLinks?.networkItems || []).filter((item) => {
     if (!item || !item.showInFooter) return false;
     const idLower = String(item.id || '').toLowerCase();
-    const urlLower = String(item.url || '').toLowerCase();
-    if (excludedIds.has(idLower) || idLower.includes('segubot') || urlLower.includes('segubot')) {
-      return false;
-    }
-    if (idLower === selfIdLower && !selfActive) {
+    if (excludedIds.has(idLower)) {
       return false;
     }
     if (!item.url || !/^https:\/\/[a-z0-9.-]+/i.test(item.url)) {

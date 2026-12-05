@@ -1,0 +1,12 @@
+.git/
+.github/
+.pytest_cache/
+.gitignore
+CLAUDE.md
+TRAE.md
+docs/
+tests/
+scripts/
+content/
+*.bak*
+*.tmp

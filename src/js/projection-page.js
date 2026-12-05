@@ -1,7 +1,6 @@
 /**
  * Controlador de la vista dedicada de Historial y Proyeccion a Fecha Futura X (proyeccion.html).
- * Separa estrictamente la capa matematica (projection-engine.js) de la narrativa (projection-narrative.js).
- * 0 innerHTML, 0 style inline, WCAG 2.2 AA.
+ * Separa estrictamente la capa matematica de la narrativa e integra i18n en 7 idiomas y disclosure.js.
  */
 
 import { loadBrowserSiteConfig } from '../config/site-config.js';
@@ -12,15 +11,17 @@ import { formatMoney } from './calculator-engine.js';
 import { renderTrendChart } from './svg-chart.js';
 import { renderNetworkFooter } from './network-footer.js';
 import { initGa4Consent } from './ga4-consent.js';
-
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
+import { el, clearNode, cleanInput } from './dom-safe.js';
+import { initUiShell } from './ui-shell.js';
+import { initDisclosures } from './disclosure.js';
+import { initI18n, t, getIntlLocale } from './i18n.js';
+import { initProFunnel } from './pro-funnel.js';
 
 async function initProjectionPage() {
+  initUiShell();
+  initDisclosures();
+  await initI18n();
+
   const refSelect = document.getElementById('proj-ve-ref');
   const dateInput = document.getElementById('proj-target-date');
   const errorBox = document.getElementById('proj-error');
@@ -39,6 +40,9 @@ async function initProjectionPage() {
   const snapshot = await service.getSnapshot();
 
   renderNetworkFooter(footerRoot, cfg);
+  initProFunnel(cfg, {
+    getSummaryText: (pass) => `${narrativeHeadline.textContent || 'RateCents'} · ${narrativeBand.textContent || ''} (${pass})`
+  });
 
   for (const ref of cfg.markets.veReferences) {
     const opt = el('option', '', `${ref.label} (${ref.currency} → VES)`);
@@ -57,6 +61,7 @@ async function initProjectionPage() {
   dateInput.value = defaultDate;
 
   function renderProjection() {
+    const locale = getIntlLocale();
     errorBox.hidden = true;
     errorBox.textContent = '';
 
@@ -65,9 +70,10 @@ async function initProjectionPage() {
     const history = buildBaselineHistory(refData.value, 30, todayIso);
 
     try {
+      const safeTargetDate = cleanInput(dateInput.value, { rejectOverflow: true }) || '';
       const result = projectToTargetDate({
         series: history,
-        targetDate: dateInput.value,
+        targetDate: safeTargetDate,
         minHorizonDays: cfg.projection.minHorizonDays,
         maxHorizonDays: cfg.projection.maxHorizonDays,
         dampingFactor: cfg.projection.dampingFactor,
@@ -76,41 +82,43 @@ async function initProjectionPage() {
 
       const narrative = buildDeterministicNarrative(result, {
         pairLabel: `${refData.currency} / VES (${refData.label})`,
-        disclaimer: cfg.projection.disclaimer
+        disclaimer: cfg.projection.disclaimer,
+        translate: t
       });
 
       renderTrendChart(chartBox, {
         history,
         projection: result,
-        ariaLabel: `Serie historica y escenarios de proyeccion hacia ${result.targetDate}`
+        ariaLabel: t('proj.chartAria', { date: result.targetDate })
       });
 
-      scenariosBox.textContent = '';
+      clearNode(scenariosBox);
+      const sign = result.baseChangePct >= 0 ? '+' : '';
       const items = [
-        { key: 'conservative', title: 'Escenario Conservador', val: result.scenarios.conservative, note: 'Banda inferior (-0.85σ)' },
-        { key: 'base', title: 'Escenario Base', val: result.scenarios.base, note: `Tendencia amortiguada (${result.baseChangePct >= 0 ? '+' : ''}${result.baseChangePct}%)` },
-        { key: 'optimistic', title: 'Escenario Superior', val: result.scenarios.optimistic, note: 'Banda superior (+0.85σ)' }
+        { key: 'conservative', title: t('proj.scConservative'), val: result.scenarios.conservative, note: t('proj.scConservativeNote') },
+        { key: 'base', title: t('proj.scBase'), val: result.scenarios.base, note: t('proj.scBaseNote', { sign, pct: result.baseChangePct }) },
+        { key: 'optimistic', title: t('proj.scOptimistic'), val: result.scenarios.optimistic, note: t('proj.scOptimisticNote') }
       ];
       for (const s of items) {
         const card = el('article', 'scenario-card');
         card.dataset.scenario = s.key;
         card.append(
           el('h3', 'scenario-card__title', s.title),
-          el('p', 'scenario-card__value', `${formatMoney(s.val, 2)} VES`),
+          el('p', 'scenario-card__value', `${formatMoney(s.val, 2, locale)} VES`),
           el('p', 'scenario-card__note', s.note)
         );
         scenariosBox.append(card);
       }
 
-      checkpointsBody.textContent = '';
+      clearNode(checkpointsBody);
       for (const cp of result.checkpoints) {
         const tr = el('tr');
         tr.append(
           el('td', '', cp.date),
           el('td', '', `+${cp.dayOffset} d`),
-          el('td', '', `${formatMoney(cp.conservative, 2)} VES`),
-          el('td', '', `${formatMoney(cp.base, 2)} VES`),
-          el('td', '', `${formatMoney(cp.optimistic, 2)} VES`)
+          el('td', '', `${formatMoney(cp.conservative, 2, locale)} VES`),
+          el('td', '', `${formatMoney(cp.base, 2, locale)} VES`),
+          el('td', '', `${formatMoney(cp.optimistic, 2, locale)} VES`)
         );
         checkpointsBody.append(tr);
       }
@@ -126,6 +134,14 @@ async function initProjectionPage() {
     }
   }
 
+  window.addEventListener('rc:lang', () => {
+    renderNetworkFooter(footerRoot, cfg);
+  initProFunnel(cfg, {
+    getSummaryText: (pass) => `${narrativeHeadline.textContent || 'RateCents'} · ${narrativeBand.textContent || ''} (${pass})`
+  });
+    renderProjection();
+  });
+
   refSelect.addEventListener('change', renderProjection);
   dateInput.addEventListener('change', renderProjection);
 
@@ -136,7 +152,7 @@ initProjectionPage().catch((err) => {
   const errorBox = document.getElementById('proj-error');
   if (errorBox) {
     errorBox.hidden = false;
-    errorBox.textContent = `Error cargando proyeccion: ${err.message}`;
+    errorBox.textContent = t('proj.loadError', { msg: err.message });
   }
 });
 

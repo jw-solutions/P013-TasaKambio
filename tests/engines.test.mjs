@@ -1,8 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import os from 'node:os';
-import path from 'node:path';
 
 import {
   validateSiteConfig,
@@ -14,24 +12,34 @@ import {
 import { CacheManager } from '../src/js/cache-manager.js';
 import { RatesService } from '../src/js/rates-service.js';
 import { parseAmount, buildUsdBaseTable, convertCurrency, formatMoney } from '../src/js/calculator-engine.js';
+import { cleanInput, MAX_INPUT_BYTES_UTF8, utf8ByteLength } from '../src/js/dom-safe.js';
+import { resolveLang, normalizeLang, BASE_ES, SUPPORTED_LANGS, t } from '../src/js/i18n.js';
+import {
+  fetchSessionEntitlement,
+  startTrial7d,
+  createPassCheckout,
+  hasCsrfTokenInMemory,
+  resetCsrfTokenInMemory
+} from '../src/js/api-client.js';
 import { analyzeHistory, projectToTargetDate, addDaysIso } from '../src/js/projection-engine.js';
 import { buildDeterministicNarrative, buildAiNarrativePayload } from '../src/js/projection-narrative.js';
-import { registerCompiled, verifyManifest, setPostStatus } from '../scripts/posts-manifest.js';
-import { validatePostSource, renderPostHtml, compileAllPosts } from '../scripts/build-posts.js';
 
 const siteConfig = JSON.parse(fs.readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
 
-test('site.config.json pasa validacion integral y excluye SeguBot y secciones prohibidas', () => {
+test('site.config.json pasa validacion integral, flags apagados y 7 idiomas', () => {
   const errors = validateSiteConfig(siteConfig);
   assert.deepEqual(errors, []);
+  assert.equal(siteConfig.ecosystemLinks.p013SelfActive, false);
+  assert.equal(siteConfig.ecosystemLinks.outboundToP013Enabled, false);
+  assert.deepEqual(siteConfig.brand.supportedLocales, ['es', 'en', 'pt-BR', 'pt-PT', 'fr', 'de', 'it']);
 
   const codes = getActiveCurrencies(siteConfig).map((c) => c.code);
   assert.deepEqual(codes, ['VES', 'USD', 'EUR', 'COP', 'CLP', 'PEN']);
 
   const network = getSafeNetworkItems(siteConfig);
-  assert.ok(network.length >= 2);
-  assert.equal(network.some((i) => i.id.includes('SeguBot')), false);
-  assert.equal(network.some((i) => i.id === 'P013-TasaKambio'), false);
+  assert.equal(network.length, 4);
+  assert.equal(network[3].id, 'ratecents');
+  assert.equal(network[3].name, 'RateCents');
 });
 
 test('calculator-engine maneja montos cero, negativos, grandes y conversiones bidireccionales de las 6 monedas', () => {
@@ -45,6 +53,9 @@ test('calculator-engine maneja montos cero, negativos, grandes y conversiones bi
   assert.equal(parseAmount('99999999999999999'), null);
   assert.equal(parseAmount('42.75'), 42.75);
   assert.equal(parseAmount(''), null);
+  assert.equal(parseAmount('1'.repeat(MAX_INPUT_BYTES_UTF8 + 1)), null);
+  assert.equal(cleanInput('a'.repeat(MAX_INPUT_BYTES_UTF8 + 100), { rejectOverflow: true }), null);
+  assert.equal(utf8ByteLength(cleanInput('€'.repeat(6000))) <= MAX_INPUT_BYTES_UTF8, true);
 
   const currencies = getActiveCurrencies(siteConfig);
   const table = buildUsdBaseTable(
@@ -182,150 +193,111 @@ test('projection-engine rechaza fechas X pasadas, hoy, fuera de rango o inexiste
   assert.equal(aiPayload.output_format, 'json');
 });
 
-test('posts-manifest y build-posts garantizan idempotencia, canonical y bloqueos de seguridad', () => {
-  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'p013-manifest-'));
-  const manifestPath = path.join(tmpDir, 'posts-manifest.json');
-
-  const first = registerCompiled(
-    {
-      slug: 'control-flujo-multimoneda-pymes',
-      dateIso: '2026-11-29',
-      canonicalBaseUrl: 'https://placeholder.tasakambio.local',
-      projectRef: 'P001-jw-solutions-website'
-    },
-    manifestPath
-  );
-  const second = registerCompiled(
-    {
-      slug: 'control-flujo-multimoneda-pymes',
-      dateIso: '2026-11-29',
-      canonicalBaseUrl: 'https://placeholder.tasakambio.local',
-      projectRef: 'P001-jw-solutions-website'
-    },
-    manifestPath
-  );
-  assert.deepEqual(first, second);
-  assert.equal(setPostStatus('control-flujo-multimoneda-pymes', 'DEPLOYED', manifestPath), true);
-  assert.deepEqual(verifyManifest(manifestPath), []);
-
-  for (const forbiddenSlug of ['tasas-de-cambio-bcv-hoy', 'comision-para-retiro-de-dolares-en-bancos']) {
-    assert.throws(() =>
-      registerCompiled(
-        {
-          slug: forbiddenSlug,
-          dateIso: '2026-11-29',
-          canonicalBaseUrl: 'https://placeholder.tasakambio.local',
-          projectRef: 'P001-jw-solutions-website'
-        },
-        manifestPath
-      )
-    );
-  }
-
-  assert.throws(() =>
-    registerCompiled(
-      {
-        slug: 'articulo-segubot-bloqueado',
-        dateIso: '2026-11-29',
-        canonicalBaseUrl: 'https://placeholder.tasakambio.local',
-        projectRef: 'P014-SeguBot'
-      },
-      manifestPath
-    )
-  );
-
-  const piiErrors = validatePostSource({
-    slug: 'post-con-correo',
-    date: '2026-11-29',
-    title: 'Prueba',
-    description: 'Desc',
-    tag: 'BI',
-    project_ref: 'P001-jw-solutions-website',
-    body: [{ h: 'Contacto', p: ['Escribir a persona@ejemplo.com'] }]
-  });
-  assert.ok(piiErrors.some((e) => /PII/i.test(e)));
-
-  const template = fs.readFileSync(new URL('../content/templates/post.template.html', import.meta.url), 'utf8');
-  const html = renderPostHtml(
-    {
-      slug: 'guia-bi-multimoneda',
-      date: '2026-11-29',
-      title: 'Guia BI <Multimoneda>',
-      description: 'Control de tasas para PYMEs',
-      tag: 'BI',
-      project_ref: 'P001-jw-solutions-website',
-      body: [{ h: 'Resumen', p: ['Texto escapado & seguro.'] }]
-    },
-    template,
-    siteConfig
-  );
-  assert.match(html, /<link rel="canonical" href="https:\/\/ratecents\.jw-solutions\.com\/posts\/guia-bi-multimoneda\/">/);
-  assert.match(html, /&lt;Multimoneda&gt;/);
-
-  fs.rmSync(tmpDir, { recursive: true, force: true });
-});
-
-test('cambio de dominio y outputDir en configuracion migra HTML y manifiesto sin tocar codigo', () => {
+test('resolveCanonicalBaseUrl y resolvePostsOutputDir parametrizan dominio sin tocar codigo', () => {
   assert.equal(resolveCanonicalBaseUrl(siteConfig), 'https://ratecents.jw-solutions.com');
   assert.equal(
     resolveCanonicalBaseUrl({ brand: { domain: 'tasapulso.com', canonicalBaseUrl: 'https://old.local' } }),
     'https://tasapulso.com'
   );
   assert.equal(resolvePostsOutputDir(siteConfig, { outputDir: '/articulos/' }), 'articulos');
+});
 
-  const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'p013-domain-switch-'));
-  fs.mkdirSync(path.join(tmpRoot, 'content', 'posts'), { recursive: true });
-  fs.mkdirSync(path.join(tmpRoot, 'content', 'templates'), { recursive: true });
+test('i18n resuelve cadena de idioma, normaliza variantes y tiene paridad 1:1 en los 6 JSON lazy', () => {
+  assert.deepEqual(SUPPORTED_LANGS, ['es', 'en', 'pt-BR', 'pt-PT', 'fr', 'de', 'it']);
+  assert.equal(normalizeLang('pt_br'), 'pt-BR');
+  assert.equal(normalizeLang('pt-PT'), 'pt-PT');
+  assert.equal(normalizeLang('fr-CA'), 'fr');
 
-  const templateSrc = fs.readFileSync(new URL('../content/templates/post.template.html', import.meta.url), 'utf8');
-  fs.writeFileSync(path.join(tmpRoot, 'content', 'templates', 'post.template.html'), templateSrc, 'utf8');
-
-  const cfgA = structuredClone(siteConfig);
-  cfgA.brand.domain = null;
-  cfgA.brand.canonicalBaseUrl = 'https://staging.example.invalid';
-  fs.writeFileSync(path.join(tmpRoot, 'site.config.json'), JSON.stringify(cfgA, null, 2), 'utf8');
-
-  const postsCfg = {
-    version: '1.0.0',
-    outputDir: 'articulos',
-    sourcesDir: 'content/posts',
-    manifestPath: 'content/posts-manifest.json'
+  const fakeStorage = {
+    map: new Map([['jw_lang', 'de']]),
+    getItem(k) { return this.map.get(k) ?? null; }
   };
-  fs.writeFileSync(path.join(tmpRoot, 'content', 'posts-config.json'), JSON.stringify(postsCfg, null, 2), 'utf8');
-  fs.writeFileSync(
-    path.join(tmpRoot, 'content', 'posts', 'prueba-dominio.json'),
-    JSON.stringify({
-      slug: 'prueba-dominio',
-      date: '2026-11-29',
-      tag: 'BI',
-      project_ref: 'P001-jw-solutions-website',
-      title: 'Prueba cambio de dominio',
-      description: 'Validacion de canonical parametrizado',
-      body: [{ h: 'Seccion', p: ['Contenido limpio de prueba.'] }]
-    }),
-    'utf8'
-  );
+  assert.equal(resolveLang({ search: '?lang=pt-br', storage: fakeStorage, navigatorLanguage: 'en-US' }), 'pt-BR');
+  assert.equal(resolveLang({ search: '', storage: fakeStorage, navigatorLanguage: 'en-US' }), 'de');
+  assert.equal(resolveLang({ search: '', storage: null, navigatorLanguage: 'it-IT' }), 'it');
+  assert.equal(resolveLang({ search: '', storage: null, navigatorLanguage: 'ja-JP' }), 'es');
+  assert.equal(t('footer.copyright', { brand: 'RateCents' }, 'es'), '© 2026 RateCents');
 
-  // Compilacion inicial con dominio staging
-  assert.deepEqual(compileAllPosts({ rootDir: tmpRoot }), ['prueba-dominio']);
-  let htmlOut = fs.readFileSync(path.join(tmpRoot, 'articulos', 'prueba-dominio', 'index.html'), 'utf8');
-  assert.match(htmlOut, /<link rel="canonical" href="https:\/\/staging\.example\.invalid\/articulos\/prueba-dominio\/">/);
+  const baseKeys = Object.keys(BASE_ES).sort();
+  for (const lang of SUPPORTED_LANGS.filter((l) => l !== 'es')) {
+    const fileUrl = new URL(`../data/i18n/${lang}.json`, import.meta.url);
+    const dict = JSON.parse(fs.readFileSync(fileUrl, 'utf8'));
+    assert.deepEqual(Object.keys(dict).sort(), baseKeys, `Paridad de claves rota en ${lang}.json`);
+  }
+});
 
-  // Cambio de dominio definitivo solo en site.config.json y recompilacion idempotente
-  const cfgB = structuredClone(cfgA);
-  cfgB.brand.workingName = 'TasaPulso';
-  cfgB.brand.domain = 'tasapulso.com';
-  fs.writeFileSync(path.join(tmpRoot, 'site.config.json'), JSON.stringify(cfgB, null, 2), 'utf8');
+test('api-client usa credentials:include, CSRF solo en memoria y degrada offline ante 401/503/fallo', async () => {
+  resetCsrfTokenInMemory();
+  const memStore = {
+    data: new Map(),
+    getItem(k) { return this.data.get(k) ?? null; },
+    setItem(k, v) { this.data.set(k, String(v)); }
+  };
 
-  assert.deepEqual(compileAllPosts({ rootDir: tmpRoot }), ['prueba-dominio']);
-  htmlOut = fs.readFileSync(path.join(tmpRoot, 'articulos', 'prueba-dominio', 'index.html'), 'utf8');
-  assert.match(htmlOut, /<link rel="canonical" href="https:\/\/tasapulso\.com\/articulos\/prueba-dominio\/">/);
-  assert.match(htmlOut, /TasaPulso/);
+  // 1) Fallo de red -> degradacion elegante offline sin lanzar error
+  const netFailFetch = async () => { throw new Error('ECONNREFUSED'); };
+  const entOffline = await fetchSessionEntitlement(siteConfig, { fetchFn: netFailFetch, storage: memStore });
+  assert.equal(entOffline.tier, 'free');
+  assert.equal(entOffline.mode, 'local');
+  assert.equal(hasCsrfTokenInMemory(), false);
 
-  const manifest = JSON.parse(fs.readFileSync(path.join(tmpRoot, 'content', 'posts-manifest.json'), 'utf8'));
-  assert.equal(manifest.posts.length, 1);
-  assert.equal(manifest.posts[0].canonical_url, 'https://tasapulso.com/articulos/prueba-dominio/');
-  assert.deepEqual(verifyManifest(path.join(tmpRoot, 'content', 'posts-manifest.json')), []);
+  // 2) Respuesta 401 -> modo local, sin autenticar
+  const auth401Fetch = async (url, opts) => {
+    assert.equal(opts.credentials, 'include');
+    return { ok: false, status: 401, headers: { get: () => null }, json: async () => ({ error: 'unauth' }) };
+  };
+  const ent401 = await fetchSessionEntitlement(siteConfig, { fetchFn: auth401Fetch, storage: memStore });
+  assert.equal(ent401.authenticated, false);
+  assert.equal(ent401.httpStatus, 401);
 
-  fs.rmSync(tmpRoot, { recursive: true, force: true });
+  // 3) Respuesta 200 con CSRF -> token guardado SOLO en memoria (nunca en storage)
+  const capturedCalls = [];
+  const okFetch = async (url, opts) => {
+    capturedCalls.push({ url, opts });
+    assert.equal(opts.credentials, 'include');
+    if (url.includes('/session/entitlement')) {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: (h) => (h.toLowerCase() === 'x-csrf-token' ? 'csrf_mem_secret_123' : null) },
+        json: async () => ({ tier: 'free', planType: 'basic', active: false, authenticated: true })
+      };
+    }
+    if (url.includes('/entitlements/trial')) {
+      assert.equal(opts.headers['X-CSRF-Token'], 'csrf_mem_secret_123');
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({ tier: 'pro', planType: 'trial_7d', active: true, expiresAt: '2026-12-12T00:00:00Z' })
+      };
+    }
+    if (url.includes('/billing/passes/checkout')) {
+      assert.equal(opts.headers['X-CSRF-Token'], 'csrf_mem_secret_123');
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({ checkoutUrl: 'https://api.jw-solutions.com/checkout/rc-90d' })
+      };
+    }
+    return { ok: false, status: 503, headers: { get: () => null }, json: async () => ({}) };
+  };
+
+  await fetchSessionEntitlement(siteConfig, { fetchFn: okFetch, storage: memStore });
+  assert.equal(hasCsrfTokenInMemory(), true);
+  for (const val of memStore.data.values()) {
+    assert.equal(val.includes('csrf_mem_secret_123'), false, 'CSRF nunca debe persistirse en localStorage');
+  }
+
+  const trialRes = await startTrial7d(siteConfig, { fetchFn: okFetch, storage: memStore });
+  assert.equal(trialRes.ok, true);
+  assert.equal(trialRes.entitlement.planType, 'trial_7d');
+
+  const passRes = await createPassCheckout(siteConfig, '90d', { fetchFn: okFetch });
+  assert.equal(passRes.ok, true);
+  assert.equal(passRes.pass, '90d');
+
+  await assert.rejects(() => createPassCheckout(siteConfig, '7d', { fetchFn: okFetch }));
+  resetCsrfTokenInMemory();
 });

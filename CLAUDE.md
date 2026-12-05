@@ -13,9 +13,9 @@
 5. **Seguridad y Accesibilidad:** `0 innerHTML` inseguro, `0 style="..."` inline, CSP estricta sin `'unsafe-inline'`, sin secretos ni PII, WCAG 2.2 AA.
 
 ## Comandos de Verificación
+- Compilación estática determinista: `python scripts/build_static_pages.py`
 - Pruebas Node: `node --test tests/engines.test.mjs`
-- Pruebas Python de cumplimiento: `python -m unittest discover -s tests -p "test_*.py"` (o `pytest` si está disponible en el entorno)
-- Verificación del manifiesto de artículos: `node scripts/posts-manifest.js verify`
+- Pruebas Python de cumplimiento v2.1: `python -m unittest discover -s tests -p "test_*.py" -v`
 
 ## Tríada Documental
 - `docs/PlanDeTrabajo.md`

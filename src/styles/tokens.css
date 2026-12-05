@@ -1,0 +1,63 @@
+/* Tokens cromaticos oficiales RateCents v2.0 — Identidad Oscura / Esmeralda / Plata (¢ ·).
+   Contrastes verificados WCAG 2.2 AAA (>= 7.5:1) sobre tema oscuro por defecto y modo claro opcional. */
+
+:root {
+  --rc-bg: #0b0f14;
+  --rc-surface: #101820;
+  --rc-surface-elev: #16222e;
+  --rc-border: #243447;
+  --rc-ink: #f1f5f9;
+  --rc-silver: #e2e8f0;
+  --rc-ink-secondary: #cbd5e1;
+  --rc-ink-muted: #9fb0c3;
+  --rc-emerald: #34d399;
+  --rc-emerald-bright: #6ee7b7;
+  --rc-emerald-hover: #10b981;
+  --rc-cta-ink: #06120e;
+  --rc-amber: #fbbf24;
+  --rc-amber-bg: #2b1f09;
+  --rc-amber-border: #b45309;
+  --rc-amber-ink: #fde68a;
+  --rc-error-bg: #351015;
+  --rc-error-border: #991b1b;
+  --rc-error-ink: #fecaca;
+  --rc-live-bg: #082f23;
+  --rc-live-border: #10b981;
+  --rc-live-ink: #6ee7b7;
+  --rc-chart-grid: #1e2d3d;
+  --rc-chart-band: rgba(52, 211, 153, 0.16);
+  --rc-footer-bg: #070b10;
+  --rc-footer-surface: #0f1722;
+  --rc-footer-border: #1e2c3d;
+  --rc-footer-ink: #f1f5f9;
+  --rc-radius-md: 12px;
+  --rc-radius-sm: 8px;
+  --rc-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-theme="light"] {
+  --rc-bg: #f4f7f6;
+  --rc-surface: #ffffff;
+  --rc-surface-elev: #edf2f1;
+  --rc-border: #cbd5e1;
+  --rc-ink: #0b0f14;
+  --rc-silver: #1e293b;
+  --rc-ink-secondary: #334155;
+  --rc-ink-muted: #475569;
+  --rc-emerald: #065f46;
+  --rc-emerald-bright: #047857;
+  --rc-emerald-hover: #064e3b;
+  --rc-cta-ink: #ffffff;
+  --rc-amber: #92400e;
+  --rc-amber-bg: #fef3c7;
+  --rc-amber-border: #b45309;
+  --rc-amber-ink: #78350f;
+  --rc-error-bg: #fee2e2;
+  --rc-error-border: #b91c1c;
+  --rc-error-ink: #991b1b;
+  --rc-live-bg: #dcfce7;
+  --rc-live-border: #15803d;
+  --rc-live-ink: #14532d;
+  --rc-chart-grid: #e2e8f0;
+  --rc-chart-band: rgba(6, 95, 70, 0.14);
+}

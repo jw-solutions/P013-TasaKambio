@@ -1,11 +1,11 @@
 /**
  * Componente del pie de pagina "+ jw-solutions" (franja 1x4 con logos SVG monocromaticos y tooltips).
- * Excluye estrictamente P014-SeguBot. 0 innerHTML, 0 style inline, 0 dominios hardcodeados.
+ * Traducido en vivo en los 7 idiomas via i18n.js. Usa dom-safe.js: 0 innerHTML, 0 style inline.
  */
 
 import { getSafeNetworkItems } from '../config/site-config.js';
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
+import { el, svgEl, clearNode } from './dom-safe.js';
+import { t } from './i18n.js';
 
 const ICON_SHAPES = {
   hub: [
@@ -20,81 +20,77 @@ const ICON_SHAPES = {
     ['line', { x1: '8', y1: '21', x2: '16', y2: '21' }]
   ],
   formatter: [
-    ['path', { d: 'M8 4H6a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2' }],
-    ['path', { d: 'M16 4h2a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2' }]
+    ['path', { d: 'M6.5 4.5C5 4.5 4.5 5.3 4.5 6.8v2.7c0 1.2-.5 2-1.5 2.5 1 .5 1.5 1.3 1.5 2.5v2.7c0 1.5.5 2.3 2 2.3' }],
+    ['path', { d: 'M11.6 9.3a3 3 0 1 0 0 5.4' }],
+    ['path', { d: 'M13.6 15.2V8.8h3.2M13.6 12h2.4' }],
+    ['path', { d: 'M17.5 4.5c1.5 0 2 .8 2 2.3v2.7c0 1.2.5 2 1.5 2.5-1 .5-1.5 1.3-1.5 2.5v2.7c0 1.5-.5 2.3-2 2.3' }]
   ],
   calculator: [
-    ['polyline', { points: '17 1 21 5 17 9' }],
-    ['path', { d: 'M3 11V9a4 4 0 0 1 4-4h14' }],
-    ['polyline', { points: '7 23 3 19 7 15' }],
-    ['path', { d: 'M21 13v2a4 4 0 0 1-4 4H3' }]
+    ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '4' }],
+    ['path', { d: 'M11.5 6.8v10.4M14 9.6a3 3 0 1 0 0 4.8' }],
+    ['circle', { cx: '16.8', cy: '12', r: '1.1', fill: 'currentColor', stroke: 'none' }]
   ]
 };
 
-function createNode(tag, className, textContent) {
-  const el = document.createElement(tag);
-  if (className) el.className = className;
-  if (textContent !== undefined) el.textContent = textContent;
-  return el;
-}
+const TAG_KEY_MAP = Object.freeze({
+  hub: 'footer.tag.hub',
+  academy: 'footer.tag.academy',
+  formatter: 'footer.tag.tool',
+  calculator: 'footer.tag.calculator'
+});
 
 function createEcoIcon(iconKey) {
-  const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('class', 'eco-logo');
-  svg.setAttribute('viewBox', '0 0 24 24');
-  svg.setAttribute('fill', 'none');
-  svg.setAttribute('stroke', 'currentColor');
-  svg.setAttribute('stroke-width', '2');
-  svg.setAttribute('aria-hidden', 'true');
+  const svg = svgEl('svg', {
+    class: 'eco-logo',
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    'stroke-width': '1.9',
+    'stroke-linecap': 'round',
+    'stroke-linejoin': 'round',
+    'aria-hidden': 'true'
+  });
 
   const shapes = ICON_SHAPES[iconKey] || ICON_SHAPES.hub;
   for (const [tag, attrs] of shapes) {
-    const node = document.createElementNS(SVG_NS, tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      node.setAttribute(k, v);
-    }
-    svg.appendChild(node);
+    svg.appendChild(svgEl(tag, attrs));
   }
   return svg;
 }
 
-export function renderNetworkFooter(container, cfg) {
+export function renderNetworkFooter(container, cfg, { homeHref = './index.html' } = {}) {
   if (!container || !cfg) return;
-  container.textContent = '';
+  clearNode(container);
 
-  const wrapper = createNode('div', 'network-footer__inner');
-  const block = createNode('section', 'network-block');
+  const wrapper = el('div', 'network-footer__inner');
+  const block = el('section', 'network-block');
   block.setAttribute('aria-labelledby', 'network-heading');
 
-  const header = createNode('div', 'network-footer__head');
-  const title = createNode('h2', 'network-footer__title');
+  const header = el('div', 'network-footer__head');
+  const title = el('h2', 'network-footer__title');
   title.id = 'network-heading';
-  title.setAttribute('aria-label', 'Más sitios de jw-solutions');
-  const plus = createNode('span', 'network-plus', '+');
+  title.setAttribute('aria-label', t('footer.titleAria'));
+  const plus = el('span', 'network-plus', '+');
   plus.setAttribute('aria-hidden', 'true');
-  const brand = createNode('span', 'network-brand', 'jw-solutions');
+  const brand = el('span', 'network-brand', 'jw-solutions');
   title.append(plus, brand);
 
-  const subtitle = createNode(
-    'p',
-    'network-footer__subtitle',
-    cfg.ecosystemLinks?.networkSubtitle || 'Sitios y herramientas activas del ecosistema JW Solutions.'
-  );
+  const subtitle = el('p', 'network-footer__subtitle', t('footer.subtitle'));
   header.append(title, subtitle);
 
-  const strip = createNode('div', 'ecosystem-strip');
+  const strip = el('div', 'ecosystem-strip');
   strip.id = 'ecosystem-strip';
   const items = getSafeNetworkItems(cfg);
 
   for (const item of items) {
     const isCurrent = Boolean(item.current);
     const tipId = `eco-tip-${item.id}`;
-    const cell = createNode('div', isCurrent ? 'eco-item is-current' : 'eco-item');
+    const cell = el('div', isCurrent ? 'eco-item is-current' : 'eco-item');
 
-    const link = createNode('a', 'eco-link');
+    const link = el('a', 'eco-link');
     link.setAttribute('aria-describedby', tipId);
     if (isCurrent) {
-      link.href = './index.html';
+      link.href = homeHref;
       link.setAttribute('aria-current', 'page');
     } else {
       link.href = item.url;
@@ -102,13 +98,17 @@ export function renderNetworkFooter(container, cfg) {
       link.rel = 'noopener noreferrer';
     }
 
-    const left = createNode('span', 'eco-left');
-    left.append(createEcoIcon(item.icon || 'hub'), createNode('span', 'eco-name', item.name));
+    const left = el('span', 'eco-left');
+    left.append(createEcoIcon(item.icon || 'hub'), el('span', 'eco-name', item.name));
 
-    const tag = createNode('span', 'eco-tag', item.tag || 'Hub');
+    const tagKey = TAG_KEY_MAP[item.icon] || 'footer.tag.hub';
+    const tag = el('span', 'eco-tag', t(tagKey));
     link.append(left, tag);
 
-    const tooltip = createNode('div', 'eco-tooltip', item.description || '');
+    const descKey = `footer.desc.${item.id}`;
+    const translatedDesc = t(descKey);
+    const tooltipText = translatedDesc !== descKey ? translatedDesc : (item.description || '');
+    const tooltip = el('div', 'eco-tooltip', tooltipText);
     tooltip.id = tipId;
     tooltip.setAttribute('role', 'tooltip');
 
@@ -118,9 +118,8 @@ export function renderNetworkFooter(container, cfg) {
 
   block.append(header, strip);
 
-  const meta = createNode('p', 'network-footer__meta');
   const brandName = cfg.brand?.workingName || 'RateCents';
-  meta.textContent = `© 2026 ${brandName} · Referencia informativa, no asesoría financiera.`;
+  const meta = el('p', 'network-footer__meta', t('footer.copyright', { brand: brandName }));
 
   wrapper.append(block, meta);
   container.append(wrapper);

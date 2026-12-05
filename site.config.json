@@ -1,28 +1,28 @@
 {
-  "schemaVersion": "1.0.0",
-  "projectId": "P013-TasaKambio",
+  "schemaVersion": "2.1.0",
   "environment": "production",
   "brand": {
     "workingName": "RateCents",
     "brandGateStatus": "APPROVED_SUBDOMAIN",
-    "brandGateNotes": "Compuerta cerrada para marca comercial RateCents en subdominio ratecents.jw-solutions.com. Sin colision fintech/remesas activa ni conflicto interno en jw-solutions.com. Habilita Fase 2 (Manual de Marca y activos graficos).",
+    "brandGateNotes": "Marca comercial RateCents aprobada en subdominio ratecents.jw-solutions.com. Identidad visual v2.0 (¢ ·).",
     "domain": "ratecents.jw-solutions.com",
     "canonicalBaseUrl": "https://ratecents.jw-solutions.com",
     "identityLocked": true,
     "defaultLocale": "es-VE",
-    "supportedLocales": ["es", "en"]
+    "supportedLocales": ["es", "en", "pt-BR", "pt-PT", "fr", "de", "it"]
   },
   "vpsConstraints": {
     "host": "107.172.159.114",
     "memoryHigh": "512M",
     "memoryMax": "768M",
-    "renderingStrategy": "static-html-and-client-execution",
+    "renderingStrategy": "hybrid-static-edge",
     "residentBackendRequired": false
   },
   "securityAndCompliance": {
     "allowUnsafeInnerHTML": false,
     "allowInlineStyles": false,
-    "wcagTarget": "2.2-AA",
+    "maxInputBytesUtf8": 16384,
+    "wcagTarget": "2.2-AAA",
     "cspStrict": true,
     "excludedSections": [
       "tasas-de-cambio-bcv-hoy",
@@ -30,12 +30,20 @@
     ]
   },
   "cache": {
-    "storagePrefix": "p013_tk_cache_v1",
+    "storagePrefix": "rc_rates_cache_v1",
     "ratesTtlMs": 900000,
     "historyTtlMs": 3600000,
     "minRefreshIntervalMs": 120000,
     "staleWhileRevalidateMs": 86400000,
     "requestTimeoutMs": 9000
+  },
+  "api": {
+    "baseUrl": "https://api.jw-solutions.com",
+    "timeoutMs": 5500,
+    "productSlug": "ratecents",
+    "planStorageKey": "rc_plan_state_v1",
+    "trialDays": 7,
+    "passes": ["30d", "90d", "365d"]
   },
   "dataSources": {
     "venezuelaPrimary": {
@@ -177,8 +185,8 @@
     "topicFocus": "Temas de interes y casos practicos vinculados a las plataformas activas del ecosistema JW Solutions."
   },
   "ecosystemLinks": {
-    "p013SelfActive": true,
-    "outboundToP013Enabled": true,
+    "p013SelfActive": false,
+    "outboundToP013Enabled": false,
     "excludedProjects": [],
     "networkTitle": "+ jw-solutions",
     "networkSubtitle": "Sitios y herramientas activas del ecosistema JW Solutions.",
@@ -217,8 +225,8 @@
         "showInFooter": true
       },
       {
-        "id": "tasakambio",
-        "name": "TasaKambio",
+        "id": "ratecents",
+        "name": "RateCents",
         "tag": "Calculadora",
         "icon": "calculator",
         "description": "Calculadora cambiaria rápida y comparador de tasas en tiempo real.",

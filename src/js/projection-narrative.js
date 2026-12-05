@@ -1,7 +1,7 @@
 /**
  * Capa de explicacion narrativa desacoplada del motor matematico de proyeccion.
- * Permite generar lectura determinista local y estructurar payloads JSON limpios
- * para enriquecimiento opcional con IA externa, siempre acompanada del aviso legal.
+ * Soporta traduccion reactiva en 7 idiomas via callback `translate` y mantiene
+ * compatibilidad determinista completa en entorno local/Node.
  */
 
 export const DEFAULT_PROJECTION_DISCLAIMER =
@@ -13,19 +13,51 @@ const TREND_LABELS = Object.freeze({
   stable: 'lateral / estable'
 });
 
-/**
- * Construye una explicacion narrativa determinista y auditable a partir de la salida del motor.
- */
+const TREND_I18N_KEYS = Object.freeze({
+  upward: 'narr.dirUp',
+  downward: 'narr.dirDown',
+  stable: 'narr.dirFlat'
+});
+
 export function buildDeterministicNarrative(projection, {
   pairLabel = 'USD / VES',
-  disclaimer = DEFAULT_PROJECTION_DISCLAIMER
+  disclaimer = DEFAULT_PROJECTION_DISCLAIMER,
+  translate = null
 } = {}) {
   if (!projection || !projection.scenarios) {
     throw new Error('Se requiere una salida valida de projectToTargetDate().');
   }
 
-  const trendText = TREND_LABELS[projection.trendDirection] || 'mixta';
   const sign = projection.baseChangePct >= 0 ? '+' : '';
+
+  if (typeof translate === 'function') {
+    const dirKey = TREND_I18N_KEYS[projection.trendDirection] || 'narr.dirFlat';
+    return {
+      headline: translate('narr.headline', {
+        pair: pairLabel,
+        date: projection.targetDate,
+        days: projection.horizonDays
+      }),
+      summary: translate('narr.summary', {
+        lastRate: projection.lastRate.toFixed(2),
+        lastDate: projection.baseDate,
+        dir: translate(dirKey),
+        base: projection.scenarios.base.toFixed(2),
+        sign,
+        pct: projection.baseChangePct
+      }),
+      bandExplanation: translate('narr.band', {
+        conservative: projection.scenarios.conservative.toFixed(2),
+        optimistic: projection.scenarios.optimistic.toFixed(2),
+        vol: projection.dailyVolatilityPct
+      }),
+      methodologyNote: translate('narr.method'),
+      disclaimer: translate('proj.disclaimer'),
+      isFinancialAdvice: false
+    };
+  }
+
+  const trendText = TREND_LABELS[projection.trendDirection] || 'mixta';
 
   return {
     headline: `Escenario referencial ${pairLabel} hacia ${projection.targetDate} (${projection.horizonDays} dias)`,
@@ -37,11 +69,7 @@ export function buildDeterministicNarrative(projection, {
   };
 }
 
-/**
- * Contrato JSON minimalista inter-IA para enriquecimiento narrativo externo opcional (batch/estatico).
- * Nunca expone PII ni secretos.
- */
-export function buildAiNarrativePayload(projection, pairLabel = 'USD / VES') {
+export function buildAiNarrativePayload(projection, pairLabel = 'USD / VES', lang = 'es') {
   return {
     task: 'explain_fx_projection',
     input: {
@@ -57,6 +85,6 @@ export function buildAiNarrativePayload(projection, pairLabel = 'USD / VES') {
     },
     output_format: 'json',
     fields: ['headline', 'summary', 'risk_factors', 'disclaimer'],
-    lang: 'es'
+    lang
   };
 }

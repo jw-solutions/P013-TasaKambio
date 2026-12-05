@@ -1,6 +1,6 @@
 # Registro de Pendientes — P013-TasaKambio
 
-**Última actualización:** 2026-11-29  
+**Última actualización:** 2026-12-05 (Ola 4 v2.1 — Cierre técnico)  
 **Estándar:** Doble Semáforo obligatorio (Progreso y Severidad en columnas separadas).
 
 ---
@@ -29,7 +29,12 @@
 | `F4-02` | Ejecutar auditoría final de vistas (0 `{{...}}`, 0 rutas rotas, 0 PII/secretos, 0 `style` inline, 0 `innerHTML`) y mediciones reales solo lectura del VPS `107.172.159.114` | ✅ | RAM disponible `3,144 MB`, disco 73% libre, `jw-api.service` `76.9 MB / 512M-768M`, `segubot.service` `113.0 MB`, core `89.93 KB`. |
 | `F3-00` | Documentar propuesta coordinada de enlace desde `P001-jw-solutions-website` hacia `https://ratecents.jw-solutions.com` (sin ejecutar aún) | ✅ | `docs/FASE3_PLAN_ENLACE_P001.md` listo; `P001` intacto. |
 | `F3-01` | Auditar entorno VPS (`nginx`/`caddy`/`cloudflared`, DNS `ratecents.jw-solutions.com`) y aclarar estado de `postgresql.service` | ✅ | `docs/FASE3_DESPLIEGUE_ENTORNO.md`: sin `vhost` ni DNS aún; `postgresql.service` `not-found` (no instalado localmente); `p013SelfActive: false`, `outboundToP013Enabled: false`. |
-| `F3-02` | Sincronizar `canonical`/`hreflang`/`og:url` (`ratecents.jw-solutions.com`), alinear `Explore More jw-solutions` (`formatter`/`codelab`), validar suite y subir a `https://github.com/jw-solutions/P013-TasaKambio` | ✅ | Recompilación idempotente (`MANIFEST OK`), `6/6` `node --test`, `9/9` `unittest`, core `82.98 KB` (`86.53 KB` con `og-default.png`), `0` secretos/PII ni `P014-SeguBot`. |
+| `F3-02` | Sincronizar `canonical`/`hreflang`/`og:url` (`ratecents.jw-solutions.com`), alinear `Explore More jw-solutions` (`formatter`/`codelab`), validar suite y subir a `https://github.com/jw-solutions/P013-TasaKambio` | ✅ | Recompilación idempotente (`MANIFEST OK`), `6/6` `node --test`, `9/9` `unittest`, core `82.98 KB` (`86.53 KB` con `og-default.png`), `0` secretos/PII. |
+| `O1-01` | Ejecutar **Ola 1 v2.1**: saneamiento `site.config.json` (flags apagados, 7 idiomas, `rc_rates_cache_v1`, `0` códigos internos públicos), CSP única 1:1, CSS modular (`tokens`/`base`/`components`) con paleta `¢ ·` AAA, `dom-safe.js` (UTF-8 `16 KB`), monograma `{CF}` y activos v2.0 sin EXIF | ✅ | `15/15` `node --check`, `6/6` `node --test`, `10/10` `unittest`, `MANIFEST OK`, `main.css` eliminado. |
+| `O2-01` | Ejecutar **Ola 2 v2.1**: header 1 fila `>= 1080px` / barra `< 72px` móvil + `#rc-mobile-nav[hidden]`, i18n 7 idiomas (`i18n.js` + 6 JSON *lazy* `< 86 KB`), `disclosure.js` (`aria-expanded="false"` + `hidden`) y footer `+ jw-solutions` traducido en vivo (`rc:lang`) | ✅ | `19/19` `node --check`, `7/7` `node --test`, `11/11` `unittest`, `MANIFEST OK`, 4 niveles de presupuesto v2.1 en verde. |
+| `O3-01` | Ejecutar **Ola 3 v2.1**: `api-client.js` (`credentials: 'include'`, CSRF en memoria, degradación offline), comparativa Plan Básico ($0) vs Pro (`30d/90d/365d` + Trial 7d), `modal-dialog.js` (`<dialog id="rc-pro-dialog">` con foco y portapapeles) y paridad 1:1 en 7 idiomas | ✅ | `22/22` `node --check`, `8/8` `node --test`, `12/12` `unittest`, `MANIFEST OK`, 4 presupuestos v2.1 en verde. |
+| `O4-01` | Ejecutar **Ola 4 v2.1**: `scripts/build_static_pages.py` determinista, 6 páginas SEO (`pares/*`), `posts/*`, `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, retiro de scripts Node legados y compuertas QA v2.1 | ✅ | Idempotencia x2 OK, `20/20` `node --check`, `7/7` `node --test`, `13/13` `unittest`, 4 presupuestos v2.1 en verde; listo para despliegue Edge (flags `false`). |
+| `P1-01` | **Pendiente #1 — Despliegue Edge v2.1** en Worker Static Assets `p013-tasakambio` (`ratecents.jw-solutions.com`) + `.assetsignore` | ⚠️ | DNS `AAAA 100::` y SSL ya activos en Cloudflare (`p013-tasakambio` v9); bloqueado por falta de auth de escritura (`wrangler login` o scope `workers-scripts.write` en conector Cloudflare) para subir v10 (`/pares/*` y `/sitemap.xml` aún 404 en v9). |
 
 ---
 

@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ve.dolarapi.com https://open.er-api.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="RateCents: calculadora cambiaria bidireccional enfocada en Venezuela (VES, USD, EUR, COP, CLP, PEN) con vista resumida de historial y proyeccion referencial.">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ratecents.jw-solutions.com/">
-  <link rel="alternate" hreflang="es" href="https://ratecents.jw-solutions.com/">
   <link rel="alternate" hreflang="x-default" href="https://ratecents.jw-solutions.com/">
+  <link rel="alternate" hreflang="es" href="https://ratecents.jw-solutions.com/">
+  <link rel="alternate" hreflang="en" href="https://ratecents.jw-solutions.com/?lang=en">
+  <link rel="alternate" hreflang="pt-BR" href="https://ratecents.jw-solutions.com/?lang=pt-BR">
+  <link rel="alternate" hreflang="pt-PT" href="https://ratecents.jw-solutions.com/?lang=pt-PT">
+  <link rel="alternate" hreflang="fr" href="https://ratecents.jw-solutions.com/?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://ratecents.jw-solutions.com/?lang=de">
+  <link rel="alternate" hreflang="it" href="https://ratecents.jw-solutions.com/?lang=it">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ratecents.jw-solutions.com/">
   <meta property="og:title" content="RateCents — Calculadora Cambiaria Venezuela y LATAM/Europa">
@@ -18,80 +24,108 @@
   <link rel="icon" href="./assets/brand/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png">
   <title>RateCents — Calculadora Cambiaria Venezuela y LATAM/Europa</title>
-  <link rel="stylesheet" href="./src/styles/main.css">
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/components.css">
   <link rel="stylesheet" href="./src/styles/seasonal-ambient.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"RateCents","url":"https://ratecents.jw-solutions.com/","applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":["es","en","pt-BR","pt-PT","fr","de","it"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"JW Solutions","url":"https://jw-solutions.com/"}}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip.main">Saltar al contenido principal</a>
 
   <header class="site-header">
     <div class="container site-header__inner">
       <div class="brand-block">
-        <a class="brand-link" href="./index.html" aria-label="RateCents Inicio">
+        <a class="brand-link" href="./index.html" aria-label="RateCents Inicio" data-i18n-aria="nav.homeAria">
           <img class="brand-wordmark" src="./assets/brand/wordmark.svg" alt="RateCents" width="164" height="32">
         </a>
-        <span class="brand-badge">Precision al centavo</span>
+        <span class="brand-badge" data-i18n="brand.badgeCalc">Precisión al centavo</span>
       </div>
-      <nav class="main-nav" aria-label="Navegacion principal">
-        <a class="nav-link nav-link--active" href="./index.html" aria-current="page">Calculadora</a>
-        <a class="nav-link" href="./proyeccion.html">Historial y Proyeccion X</a>
+
+      <nav class="main-nav" aria-label="Navegación principal" data-i18n-aria="nav.aria">
+        <a class="nav-link nav-link--active" href="./index.html" aria-current="page" data-i18n="nav.calculator">Calculadora</a>
+        <a class="nav-link" href="./proyeccion.html" data-i18n="nav.projection">Historial y Proyección X</a>
+        <a class="nav-link" href="#guides-panel" data-i18n="nav.guides">Guías</a>
       </nav>
+
+      <div class="header-controls">
+        <span class="nav-user-badge" aria-live="polite"></span>
+        <select id="rc-ui-lang" class="rc-lang-select" aria-label="Seleccionar idioma" data-i18n-aria="nav.langLabel">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="pt-BR">Português (BR)</option>
+          <option value="pt-PT">Português (PT)</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+        </select>
+        <button id="rc-theme-toggle" type="button" class="icon-btn" aria-pressed="false" aria-label="Cambiar tema claro u oscuro" data-i18n-aria="nav.themeToggle">☀</button>
+        <button id="rc-menu-toggle" type="button" class="icon-btn mobile-menu-btn" aria-expanded="false" aria-controls="rc-mobile-nav" aria-label="Abrir menú de navegación" data-i18n-aria="nav.menuToggle">☰</button>
+      </div>
     </div>
+
+    <nav id="rc-mobile-nav" class="mobile-nav" aria-label="Menú de navegación móvil" data-i18n-aria="nav.mobileAria" hidden>
+      <div class="mobile-nav__list">
+        <a class="nav-link nav-link--active" href="./index.html" aria-current="page" data-i18n="nav.calculator">Calculadora</a>
+        <a class="nav-link" href="./proyeccion.html" data-i18n="nav.projection">Historial y Proyección X</a>
+        <a class="nav-link" href="#guides-panel" data-i18n="nav.guides">Guías</a>
+      </div>
+    </nav>
   </header>
 
   <main id="main-content" class="container main-stack">
     <section class="panel" aria-labelledby="calc-heading">
       <div class="panel-head">
         <div>
-          <p class="eyebrow">Conversion bidireccional multi-pais</p>
-          <h1 id="calc-heading" class="page-title">Calculadora de cambio · Venezuela y LATAM/Europa</h1>
+          <p class="eyebrow" data-i18n="calc.eyebrow">Conversión bidireccional multi-país</p>
+          <h1 id="calc-heading" class="page-title" data-i18n="calc.heading">Calculadora de cambio · Venezuela y LATAM/Europa</h1>
         </div>
         <div class="status-cluster">
-          <span id="rates-status" class="status-pill" data-state="loading" role="status" aria-live="polite">Iniciando...</span>
-          <button id="rates-refresh" type="button" class="btn btn--secondary">Actualizar</button>
+          <span id="rates-status" class="status-pill" data-state="loading" role="status" aria-live="polite" data-i18n="status.init">Iniciando...</span>
+          <button id="rates-refresh" type="button" class="btn btn--secondary" data-i18n="calc.refreshBtn">Actualizar</button>
         </div>
       </div>
 
       <div class="calc-grid">
         <div class="field">
-          <label class="field__label" for="calc-amount">Monto</label>
+          <label class="field__label" for="calc-amount" data-i18n="calc.amountLabel">Monto</label>
           <input id="calc-amount" class="field__control" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100" aria-describedby="calc-amount-help">
-          <span id="calc-amount-help" class="field__help">Acepta coma decimal (es-VE) o punto.</span>
+          <span id="calc-amount-help" class="field__help" data-i18n="calc.amountHelp">Acepta coma decimal (es-VE) o punto.</span>
         </div>
 
         <div class="field">
-          <label class="field__label" for="calc-from">Moneda origen</label>
+          <label class="field__label" for="calc-from" data-i18n="calc.fromLabel">Moneda origen</label>
           <select id="calc-from" class="field__control"></select>
         </div>
 
         <div class="swap-cell">
-          <button id="calc-swap" type="button" class="btn btn--primary" aria-label="Invertir moneda origen y destino">⇄ Invertir</button>
+          <button id="calc-swap" type="button" class="btn btn--primary" aria-label="Invertir moneda origen y destino" data-i18n="calc.swapBtn" data-i18n-aria="calc.swapAria">⇄ Invertir</button>
         </div>
 
         <div class="field">
-          <label class="field__label" for="calc-to">Moneda destino</label>
+          <label class="field__label" for="calc-to" data-i18n="calc.toLabel">Moneda destino</label>
           <select id="calc-to" class="field__control"></select>
         </div>
 
         <div class="field">
-          <label class="field__label" for="calc-ve-ref">Referencia Venezuela (VES)</label>
+          <label class="field__label" for="calc-ve-ref" data-i18n="calc.veRefLabel">Referencia Venezuela (VES)</label>
           <select id="calc-ve-ref" class="field__control"></select>
         </div>
       </div>
 
       <div class="result-box" aria-live="polite">
-        <p class="result-box__eyebrow">Resultado estimado</p>
+        <p class="result-box__eyebrow" data-i18n="calc.resultEyebrow">Resultado estimado</p>
         <p id="calc-result-main" class="result-box__value">—</p>
-        <p id="calc-result-rate" class="result-box__rate">Cargando tasa aplicada...</p>
-        <p id="calc-result-updated" class="result-box__meta">Esperando marca de tiempo...</p>
+        <p id="calc-result-rate" class="result-box__rate" data-i18n="calc.loadingRate">Cargando tasa aplicada...</p>
+        <p id="calc-result-updated" class="result-box__meta" data-i18n="calc.waitingTimestamp">Esperando marca de tiempo...</p>
       </div>
     </section>
 
     <section class="panel" aria-labelledby="ve-refs-heading">
       <div class="panel-head">
         <div>
-          <p class="eyebrow">Referencias activas Venezuela</p>
-          <h2 id="ve-refs-heading" class="section-title">Tasas de referencia configuradas</h2>
+          <p class="eyebrow" data-i18n="veRefs.eyebrow">Referencias activas Venezuela</p>
+          <h2 id="ve-refs-heading" class="section-title" data-i18n="veRefs.heading">Tasas de referencia configuradas</h2>
         </div>
       </div>
       <div id="ve-rates-grid" class="rates-grid" aria-live="polite"></div>
@@ -100,19 +134,111 @@
     <section class="panel" aria-labelledby="trend-summary-heading">
       <div class="panel-head">
         <div>
-          <p class="eyebrow">Historial y tendencia</p>
-          <h2 id="trend-summary-heading" class="section-title">Vista resumida (30 dias + horizonte referencial)</h2>
+          <p class="eyebrow" data-i18n="trend.eyebrow">Historial y tendencia</p>
+          <h2 id="trend-summary-heading" class="section-title" data-i18n="trend.heading">Vista resumida (30 días + horizonte referencial)</h2>
         </div>
-        <a class="btn btn--primary" href="./proyeccion.html">Abrir proyeccion a fecha X</a>
+        <div class="status-cluster">
+          <button type="button" class="disclosure-btn" data-disclosure-target="trend-summary-panel" aria-expanded="false" aria-controls="trend-summary-panel" data-i18n="trend.toggle">Mostrar u ocultar resumen de tendencia</button>
+          <a class="btn btn--primary" href="./proyeccion.html" data-i18n="trend.openProjection">Abrir proyección a fecha X</a>
+        </div>
       </div>
 
-      <div id="home-trend-chart" class="chart-frame"></div>
-      <div id="home-trend-metrics" class="summary-block"></div>
-      <p id="home-projection-disclaimer" class="disclaimer-box" role="note"></p>
+      <div id="trend-summary-panel" class="disclosure-body" hidden>
+        <div id="home-trend-chart" class="chart-frame"></div>
+        <div id="home-trend-metrics" class="summary-block"></div>
+        <p id="home-projection-disclaimer" class="disclaimer-box" role="note"></p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="plans-heading">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" data-i18n="plans.eyebrow">Nivelación transparente</p>
+          <h2 id="plans-heading" class="section-title" data-i18n="plans.heading">Plan Básico ($0) vs. Plan Pro (Pases 30d / 90d / 365d + Trial 7d)</h2>
+        </div>
+        <button type="button" class="disclosure-btn" data-disclosure-target="plans-panel" aria-expanded="false" aria-controls="plans-panel" data-i18n="plans.toggle">Ver comparativa de planes</button>
+      </div>
+
+      <div id="plans-panel" class="disclosure-body" hidden>
+        <div class="plans-grid">
+          <article class="plan-card">
+            <div>
+              <div class="plan-card__head">
+                <h3 class="plan-card__title" data-i18n="plans.basicTitle">Plan Básico ($0)</h3>
+                <span class="plan-badge" data-i18n="plans.basicBadge">Siempre gratis</span>
+              </div>
+              <ul class="plan-list">
+                <li data-i18n="plans.basicFeat1">Calculadora bidireccional completa (VES, USD, EUR, COP, CLP, PEN).</li>
+                <li data-i18n="plans.basicFeat2">Caché offline resiliente en tu dispositivo sin registro obligatorio.</li>
+                <li data-i18n="plans.basicFeat3">Resumen de tendencia y proyección referencial básica a fecha X.</li>
+              </ul>
+            </div>
+          </article>
+
+          <article class="plan-card plan-card--pro">
+            <div>
+              <div class="plan-card__head">
+                <h3 class="plan-card__title" data-i18n="plans.proTitle">Plan Pro</h3>
+                <span class="plan-badge plan-badge--pro" data-i18n="plans.proBadge">Trial 7 días · Prepago</span>
+              </div>
+              <ul class="plan-list">
+                <li data-i18n="plans.proFeat1">Alertas de tasa objetivo configurables y sincronizadas.</li>
+                <li data-i18n="plans.proFeat2">Historial extendido (> 30 días) y pares favoritos multi-dispositivo.</li>
+                <li data-i18n="plans.proFeat3">Exportación limpia (CSV / JSON) de conversiones y escenarios.</li>
+              </ul>
+            </div>
+            <div class="plan-actions">
+              <button type="button" class="btn btn--primary" data-open-pro-dialog data-pass-preset="30d" data-i18n="plans.ctaTrial">Probar 7 días o elegir pase</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="guides-heading">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" data-i18n="guides.eyebrow">Guías y recursos del ecosistema</p>
+          <h2 id="guides-heading" class="section-title" data-i18n="guides.heading">Artículos prácticos de tesorería y calidad técnica</h2>
+        </div>
+        <button type="button" class="disclosure-btn" data-disclosure-target="guides-panel" aria-expanded="false" aria-controls="guides-panel" data-i18n="guides.toggle">Mostrar u ocultar guías recientes</button>
+      </div>
+
+      <div id="guides-panel" class="disclosure-body" hidden>
+        <div class="guides-list">
+          <article class="guide-card">
+            <h3 class="guide-card__title" data-i18n="guides.post1Title">Control de flujo multimoneda en PYMEs sin sobrecargar planillas</h3>
+            <a class="guide-card__link" href="./posts/control-flujo-multimoneda-pymes/index.html" data-i18n="guides.readMore">Leer guía →</a>
+          </article>
+          <article class="guide-card">
+            <h3 class="guide-card__title" data-i18n="guides.post2Title">Por qué estandarizar código DAX, SQL y Python acelera reportes financieros</h3>
+            <a class="guide-card__link" href="./posts/estandarizar-codigo-dax-sql-python-equipos/index.html" data-i18n="guides.readMore">Leer guía →</a>
+          </article>
+        </div>
+      </div>
     </section>
   </main>
 
-  <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions"></footer>
+  <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions" data-i18n-aria="footer.aria"></footer>
+
+  <dialog id="rc-pro-dialog" class="rc-modal" aria-labelledby="rc-pro-dialog-title">
+    <div class="rc-modal__head">
+      <h2 id="rc-pro-dialog-title" class="rc-modal__title" data-i18n="pro.dialogTitle">RateCents Pro — Pases prepago y Trial 7 días</h2>
+      <button type="button" class="icon-btn" data-dialog-close aria-label="Cerrar ventana" data-i18n-aria="pro.closeAria">✕</button>
+    </div>
+    <p class="rc-modal__lead" data-i18n="pro.dialogLead">Sin renovación automática sorpresa. La calculadora base sigue 100 % operativa offline en Plan Básico ($0).</p>
+    <div class="pass-selector" role="group" aria-label="Seleccionar duración del pase" data-i18n-aria="pro.passGroupAria">
+      <button type="button" class="pass-btn" data-pass-choice="30d" aria-pressed="true" data-i18n="pro.pass30d">Pase 30d</button>
+      <button type="button" class="pass-btn" data-pass-choice="90d" aria-pressed="false" data-i18n="pro.pass90d">Pase 90d</button>
+      <button type="button" class="pass-btn" data-pass-choice="365d" aria-pressed="false" data-i18n="pro.pass365d">Pase 365d</button>
+    </div>
+    <div class="rc-modal__actions">
+      <button id="rc-start-trial-btn" type="button" class="btn btn--primary" data-i18n="pro.btnStartTrial">Activar Trial 7 días</button>
+      <button id="rc-pass-checkout-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCheckout">Continuar con pase</button>
+      <button id="rc-copy-summary-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCopySummary">Copiar resumen</button>
+    </div>
+    <p id="rc-pro-status" class="rc-modal__status" role="status" aria-live="polite" data-i18n="pro.statusOfflineHint">Modo local activo: conecta tu cuenta en api.jw-solutions.com para sincronizar Pro.</p>
+  </dialog>
 
   <script type="module" src="./src/js/app.js"></script>
   <script type="module" src="./src/js/seasonal-ambient.js"></script>

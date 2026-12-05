@@ -3,12 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ve.dolarapi.com https://open.er-api.com https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://*.googletagmanager.com; img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com; base-uri 'self'; form-action 'self';">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <meta name="description" content="RateCents: historial referencial y proyeccion estadistica a fecha futura X con escenarios conservador, base y superior. Informativo, no asesoria financiera.">
-  <meta name="robots" content="noindex, nofollow">
+  <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ratecents.jw-solutions.com/proyeccion.html">
-  <link rel="alternate" hreflang="es" href="https://ratecents.jw-solutions.com/proyeccion.html">
   <link rel="alternate" hreflang="x-default" href="https://ratecents.jw-solutions.com/proyeccion.html">
+  <link rel="alternate" hreflang="es" href="https://ratecents.jw-solutions.com/proyeccion.html">
+  <link rel="alternate" hreflang="en" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=en">
+  <link rel="alternate" hreflang="pt-BR" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=pt-BR">
+  <link rel="alternate" hreflang="pt-PT" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=pt-PT">
+  <link rel="alternate" hreflang="fr" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=fr">
+  <link rel="alternate" hreflang="de" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=de">
+  <link rel="alternate" hreflang="it" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=it">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ratecents.jw-solutions.com/proyeccion.html">
   <meta property="og:title" content="Historial y Proyeccion X — RateCents">
@@ -18,45 +24,74 @@
   <link rel="icon" href="./assets/brand/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="./assets/brand/apple-touch-icon.png">
   <title>Historial y Proyeccion X — RateCents</title>
-  <link rel="stylesheet" href="./src/styles/main.css">
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/components.css">
   <link rel="stylesheet" href="./src/styles/seasonal-ambient.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FinancialProduct","name":"RateCents — Historial y Proyección X","url":"https://ratecents.jw-solutions.com/proyeccion.html","description":"Escenarios estadísticos referenciales a fecha futura X. Uso informativo, no constituye asesoría financiera.","provider":{"@type":"Organization","name":"JW Solutions","url":"https://jw-solutions.com/"}}</script>
 </head>
 <body>
-  <a class="skip-link" href="#main-content">Saltar al contenido principal</a>
+  <a class="skip-link" href="#main-content" data-i18n="skip.main">Saltar al contenido principal</a>
 
   <header class="site-header">
     <div class="container site-header__inner">
       <div class="brand-block">
-        <a class="brand-link" href="./index.html" aria-label="RateCents Inicio">
+        <a class="brand-link" href="./index.html" aria-label="RateCents Inicio" data-i18n-aria="nav.homeAria">
           <img class="brand-wordmark" src="./assets/brand/wordmark.svg" alt="RateCents" width="164" height="32">
         </a>
-        <span class="brand-badge">Proyeccion referencial</span>
+        <span class="brand-badge" data-i18n="brand.badgeProj">Proyección referencial</span>
       </div>
-      <nav class="main-nav" aria-label="Navegacion principal">
-        <a class="nav-link" href="./index.html">Calculadora</a>
-        <a class="nav-link nav-link--active" href="./proyeccion.html" aria-current="page">Historial y Proyeccion X</a>
+
+      <nav class="main-nav" aria-label="Navegación principal" data-i18n-aria="nav.aria">
+        <a class="nav-link" href="./index.html" data-i18n="nav.calculator">Calculadora</a>
+        <a class="nav-link nav-link--active" href="./proyeccion.html" aria-current="page" data-i18n="nav.projection">Historial y Proyección X</a>
+        <a class="nav-link" href="./index.html#guides-panel" data-i18n="nav.guides">Guías</a>
       </nav>
+
+      <div class="header-controls">
+        <span class="nav-user-badge" aria-live="polite"></span>
+        <select id="rc-ui-lang" class="rc-lang-select" aria-label="Seleccionar idioma" data-i18n-aria="nav.langLabel">
+          <option value="es">Español</option>
+          <option value="en">English</option>
+          <option value="pt-BR">Português (BR)</option>
+          <option value="pt-PT">Português (PT)</option>
+          <option value="fr">Français</option>
+          <option value="de">Deutsch</option>
+          <option value="it">Italiano</option>
+        </select>
+        <button id="rc-theme-toggle" type="button" class="icon-btn" aria-pressed="false" aria-label="Cambiar tema claro u oscuro" data-i18n-aria="nav.themeToggle">☀</button>
+        <button id="rc-menu-toggle" type="button" class="icon-btn mobile-menu-btn" aria-expanded="false" aria-controls="rc-mobile-nav" aria-label="Abrir menú de navegación" data-i18n-aria="nav.menuToggle">☰</button>
+      </div>
     </div>
+
+    <nav id="rc-mobile-nav" class="mobile-nav" aria-label="Menú de navegación móvil" data-i18n-aria="nav.mobileAria" hidden>
+      <div class="mobile-nav__list">
+        <a class="nav-link" href="./index.html" data-i18n="nav.calculator">Calculadora</a>
+        <a class="nav-link nav-link--active" href="./proyeccion.html" aria-current="page" data-i18n="nav.projection">Historial y Proyección X</a>
+        <a class="nav-link" href="./index.html#guides-panel" data-i18n="nav.guides">Guías</a>
+      </div>
+    </nav>
   </header>
 
   <main id="main-content" class="container main-stack">
     <section class="panel" aria-labelledby="proj-heading">
       <div class="panel-head">
         <div>
-          <p class="eyebrow">Analisis ligero en cliente</p>
-          <h1 id="proj-heading" class="page-title">Historial y Proyeccion a Fecha Futura X</h1>
+          <p class="eyebrow" data-i18n="proj.eyebrow">Análisis ligero en cliente</p>
+          <h1 id="proj-heading" class="page-title" data-i18n="proj.heading">Historial y Proyección a Fecha Futura X</h1>
         </div>
+        <button type="button" class="btn btn--secondary" data-open-pro-dialog data-pass-preset="90d" data-i18n="plans.projProCta">Historial extendido y CSV (Pro)</button>
       </div>
 
       <p id="proj-disclaimer" class="disclaimer-box" role="note"></p>
 
       <div class="proj-controls">
         <div class="field">
-          <label class="field__label" for="proj-ve-ref">Referencia cambiaria</label>
+          <label class="field__label" for="proj-ve-ref" data-i18n="proj.refLabel">Referencia cambiaria</label>
           <select id="proj-ve-ref" class="field__control"></select>
         </div>
         <div class="field">
-          <label class="field__label" for="proj-target-date">Fecha futura objetivo (X)</label>
+          <label class="field__label" for="proj-target-date" data-i18n="proj.dateLabel">Fecha futura objetivo (X)</label>
           <input id="proj-target-date" class="field__control" type="date">
         </div>
       </div>
@@ -71,43 +106,68 @@
     <section class="panel" aria-labelledby="narrative-heading">
       <div class="panel-head">
         <div>
-          <p class="eyebrow">Capa narrativa desacoplada del modelo</p>
-          <h2 id="narrative-heading" class="section-title">Lectura e interpretacion de escenarios</h2>
+          <p class="eyebrow" data-i18n="proj.narrativeEyebrow">Capa narrativa desacoplada del modelo</p>
+          <h2 id="narrative-heading" class="section-title" data-i18n="proj.narrativeHeading">Lectura e interpretación de escenarios</h2>
         </div>
+        <button type="button" class="disclosure-btn" data-disclosure-target="proj-narrative-panel" aria-expanded="false" aria-controls="proj-narrative-panel" data-i18n="proj.narrativeToggle">Mostrar u ocultar lectura metodológica</button>
       </div>
-      <div class="narrative-card">
-        <h3 id="proj-narrative-headline" class="narrative-card__headline"></h3>
-        <p id="proj-narrative-summary" class="narrative-card__text"></p>
-        <p id="proj-narrative-band" class="narrative-card__text"></p>
-        <p id="proj-narrative-method" class="muted-note"></p>
+      <div id="proj-narrative-panel" class="disclosure-body" hidden>
+        <div class="narrative-card">
+          <h3 id="proj-narrative-headline" class="narrative-card__headline"></h3>
+          <p id="proj-narrative-summary" class="narrative-card__text"></p>
+          <p id="proj-narrative-band" class="narrative-card__text"></p>
+          <p id="proj-narrative-method" class="muted-note"></p>
+        </div>
       </div>
     </section>
 
     <section class="panel" aria-labelledby="checkpoints-heading">
       <div class="panel-head">
         <div>
-          <p class="eyebrow">Trayectoria por hitos</p>
-          <h2 id="checkpoints-heading" class="section-title">Tabla de escenarios hacia fecha X</h2>
+          <p class="eyebrow" data-i18n="proj.tableEyebrow">Trayectoria por hitos</p>
+          <h2 id="checkpoints-heading" class="section-title" data-i18n="proj.tableHeading">Tabla de escenarios hacia fecha X</h2>
         </div>
+        <button type="button" class="disclosure-btn" data-disclosure-target="proj-table-panel" aria-expanded="false" aria-controls="proj-table-panel" data-i18n="proj.tableToggle">Mostrar u ocultar tabla detallada de hitos</button>
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Fecha</th>
-              <th scope="col">Horizonte</th>
-              <th scope="col">Conservador</th>
-              <th scope="col">Base</th>
-              <th scope="col">Superior</th>
-            </tr>
-          </thead>
-          <tbody id="proj-checkpoints-body"></tbody>
-        </table>
+      <div id="proj-table-panel" class="disclosure-body" hidden>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col" data-i18n="proj.colDate">Fecha</th>
+                <th scope="col" data-i18n="proj.colHorizon">Horizonte</th>
+                <th scope="col" data-i18n="proj.colConservative">Conservador</th>
+                <th scope="col" data-i18n="proj.colBase">Base</th>
+                <th scope="col" data-i18n="proj.colOptimistic">Superior</th>
+              </tr>
+            </thead>
+            <tbody id="proj-checkpoints-body"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions"></footer>
+  <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions" data-i18n-aria="footer.aria"></footer>
+
+  <dialog id="rc-pro-dialog" class="rc-modal" aria-labelledby="rc-pro-dialog-title">
+    <div class="rc-modal__head">
+      <h2 id="rc-pro-dialog-title" class="rc-modal__title" data-i18n="pro.dialogTitle">RateCents Pro — Pases prepago y Trial 7 días</h2>
+      <button type="button" class="icon-btn" data-dialog-close aria-label="Cerrar ventana" data-i18n-aria="pro.closeAria">✕</button>
+    </div>
+    <p class="rc-modal__lead" data-i18n="pro.dialogLead">Sin renovación automática sorpresa. La calculadora base sigue 100 % operativa offline en Plan Básico ($0).</p>
+    <div class="pass-selector" role="group" aria-label="Seleccionar duración del pase" data-i18n-aria="pro.passGroupAria">
+      <button type="button" class="pass-btn" data-pass-choice="30d" aria-pressed="true" data-i18n="pro.pass30d">Pase 30d</button>
+      <button type="button" class="pass-btn" data-pass-choice="90d" aria-pressed="false" data-i18n="pro.pass90d">Pase 90d</button>
+      <button type="button" class="pass-btn" data-pass-choice="365d" aria-pressed="false" data-i18n="pro.pass365d">Pase 365d</button>
+    </div>
+    <div class="rc-modal__actions">
+      <button id="rc-start-trial-btn" type="button" class="btn btn--primary" data-i18n="pro.btnStartTrial">Activar Trial 7 días</button>
+      <button id="rc-pass-checkout-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCheckout">Continuar con pase</button>
+      <button id="rc-copy-summary-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCopySummary">Copiar resumen</button>
+    </div>
+    <p id="rc-pro-status" class="rc-modal__status" role="status" aria-live="polite" data-i18n="pro.statusOfflineHint">Modo local activo: conecta tu cuenta en api.jw-solutions.com para sincronizar Pro.</p>
+  </dialog>
 
   <script type="module" src="./src/js/projection-page.js"></script>
   <script type="module" src="./src/js/seasonal-ambient.js"></script>

@@ -1,7 +1,7 @@
 /**
  * Controlador principal de la pantalla de inicio (index.html).
- * Calculadora bidireccional multi-pais + vista resumida de historial/tendencia + footer de red.
- * 0 innerHTML, 0 style inline, WCAG 2.2 AA.
+ * Calculadora bidireccional multi-pais + vista resumida colapsable + i18n en 7 idiomas + footer 1x4.
+ * Construccion DOM segura via dom-safe.js (WCAG 2.2 AAA).
  */
 
 import { loadBrowserSiteConfig, getActiveCurrencies } from '../config/site-config.js';
@@ -12,18 +12,16 @@ import { buildDeterministicNarrative } from './projection-narrative.js';
 import { renderTrendChart } from './svg-chart.js';
 import { renderNetworkFooter } from './network-footer.js';
 import { initGa4Consent } from './ga4-consent.js';
+import { el, clearNode, cleanInput } from './dom-safe.js';
+import { initUiShell } from './ui-shell.js';
+import { initDisclosures } from './disclosure.js';
+import { initI18n, t, getIntlLocale } from './i18n.js';
+import { initProFunnel } from './pro-funnel.js';
 
-function el(tag, className, text) {
-  const node = document.createElement(tag);
-  if (className) node.className = className;
-  if (text !== undefined) node.textContent = text;
-  return node;
-}
-
-function formatDateTime(iso) {
+function formatDateTime(iso, locale) {
   const date = iso ? new Date(iso) : new Date();
   if (Number.isNaN(date.getTime())) return '—';
-  return date.toLocaleString('es-VE', {
+  return date.toLocaleString(locale, {
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -34,6 +32,10 @@ function formatDateTime(iso) {
 }
 
 async function initHome() {
+  initUiShell();
+  initDisclosures();
+  await initI18n();
+
   const amountInput = document.getElementById('calc-amount');
   const fromSelect = document.getElementById('calc-from');
   const toSelect = document.getElementById('calc-to');
@@ -54,7 +56,6 @@ async function initHome() {
   const currencies = getActiveCurrencies(cfg);
   const service = new RatesService(cfg);
 
-  // Poblar selectores de monedas desde configuracion
   for (const cur of currencies) {
     const label = `${cur.code} — ${cur.name} (${cur.country})`;
     const optFrom = el('option', '', label);
@@ -64,10 +65,13 @@ async function initHome() {
     fromSelect.append(optFrom);
     toSelect.append(optTo);
   }
-  fromSelect.value = cfg.markets.defaultFrom || 'USD';
-  toSelect.value = cfg.markets.defaultTo || 'VES';
+  const validCodes = new Set(currencies.map((c) => c.code));
+  const queryParams = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  const qFrom = queryParams?.get('from')?.toUpperCase();
+  const qTo = queryParams?.get('to')?.toUpperCase();
+  fromSelect.value = qFrom && validCodes.has(qFrom) ? qFrom : (cfg.markets.defaultFrom || 'USD');
+  toSelect.value = qTo && validCodes.has(qTo) ? qTo : (cfg.markets.defaultTo || 'VES');
 
-  // Poblar referencias Venezuela
   for (const ref of cfg.markets.veReferences) {
     if (ref.currency !== 'USD') continue;
     const opt = el('option', '', ref.label);
@@ -77,20 +81,35 @@ async function initHome() {
   veRefSelect.value = cfg.markets.defaultVeReference || 'bcv';
 
   renderNetworkFooter(footerRoot, cfg);
+  initProFunnel(cfg, {
+    getSummaryText: (pass) => `${resultMain.textContent} · ${resultRate.textContent} · RateCents (${pass})`
+  });
 
   let snapshot = null;
+  let lastStatusKey = 'status.init';
+  let lastStatusVars = {};
+
+  function setStatus(state, key, vars = {}) {
+    lastStatusKey = key;
+    lastStatusVars = vars;
+    statusBadge.dataset.state = state;
+    statusBadge.textContent = t(key, vars);
+  }
 
   function renderVeCards() {
-    veCardsGrid.textContent = '';
+    if (!snapshot) return;
+    const locale = getIntlLocale();
+    clearNode(veCardsGrid);
     for (const ref of cfg.markets.veReferences) {
       const rateObj = snapshot.veRates[ref.id];
       if (!rateObj) continue;
       const card = el('article', 'rate-card');
       card.dataset.ref = ref.id;
+      const stateText = rateObj.live ? t('veRefs.liveTag') : t('veRefs.fallbackTag');
       card.append(
         el('h3', 'rate-card__title', ref.label),
-        el('p', 'rate-card__value', `${formatMoney(rateObj.value, 2)} VES`),
-        el('p', 'rate-card__meta', `1 ${ref.currency} · ${rateObj.live ? 'En vivo' : 'Referencia fallback'}`)
+        el('p', 'rate-card__value', `${formatMoney(rateObj.value, 2, locale)} VES`),
+        el('p', 'rate-card__meta', t('veRefs.cardMeta', { currency: ref.currency, state: stateText }))
       );
       veCardsGrid.append(card);
     }
@@ -98,9 +117,11 @@ async function initHome() {
 
   function renderConversion() {
     if (!snapshot) return;
-    const rawAmt = parseAmount(amountInput.value);
+    const locale = getIntlLocale();
+    const safeRaw = cleanInput(amountInput.value, { rejectOverflow: true });
+    const rawAmt = safeRaw === null ? null : parseAmount(safeRaw);
     if (rawAmt === null) {
-      resultMain.textContent = 'Ingresa un monto valido';
+      resultMain.textContent = t('calc.invalidAmount');
       resultRate.textContent = '—';
       return;
     }
@@ -116,11 +137,20 @@ async function initHome() {
     const srcFrom = snapshot.currencySources?.[conv.from] || 'fallback';
     const srcTo = snapshot.currencySources?.[conv.to] || 'fallback';
     const usesFallback = srcFrom === 'fallback' || srcTo === 'fallback';
-    const sourceTag = usesFallback ? 'Referencia local (fallback)' : 'Fuente en vivo';
+    const sourceTag = usesFallback ? t('source.fallback') : t('source.live');
 
-    resultMain.textContent = `${formatMoney(conv.converted, 2)} ${conv.to}`;
-    resultRate.textContent = `Tasa aplicada: 1 ${conv.from} = ${formatMoney(conv.effectiveRate, 4)} ${conv.to} (inversa: 1 ${conv.to} = ${formatMoney(conv.inverseRate, 4)} ${conv.from})`;
-    resultUpdated.textContent = `Actualizado: ${formatDateTime(snapshot.updatedAt)} · ${sourceTag} · Cache: ${snapshot.cacheStatus}`;
+    resultMain.textContent = `${formatMoney(conv.converted, 2, locale)} ${conv.to}`;
+    resultRate.textContent = t('calc.appliedRate', {
+      from: conv.from,
+      to: conv.to,
+      rate: formatMoney(conv.effectiveRate, 4, locale),
+      inverse: formatMoney(conv.inverseRate, 4, locale)
+    });
+    resultUpdated.textContent = t('calc.updatedLine', {
+      time: formatDateTime(snapshot.updatedAt, locale),
+      source: sourceTag,
+      cache: snapshot.cacheStatus
+    });
   }
 
   function renderHomeTrendSummary() {
@@ -138,16 +168,17 @@ async function initHome() {
     });
     const narrative = buildDeterministicNarrative(projection, {
       pairLabel: `USD / VES (${veRefSelect.value.toUpperCase()})`,
-      disclaimer: cfg.projection.disclaimer
+      disclaimer: cfg.projection.disclaimer,
+      translate: t
     });
 
     renderTrendChart(summaryChart, {
       history,
       projection,
-      ariaLabel: `Tendencia historica 30 dias y proyeccion a ${cfg.projection.defaultHorizonDays} dias para USD/VES`
+      ariaLabel: t('trend.chartAria', { days: cfg.projection.defaultHorizonDays })
     });
 
-    summaryMetrics.textContent = '';
+    clearNode(summaryMetrics);
     summaryMetrics.append(
       el('p', 'summary-headline', narrative.headline),
       el('p', 'summary-body', narrative.summary)
@@ -156,15 +187,28 @@ async function initHome() {
   }
 
   async function refreshRates(forceRefresh = false) {
-    statusBadge.dataset.state = 'loading';
-    statusBadge.textContent = 'Consultando tasas...';
+    setStatus('loading', 'status.loading');
     snapshot = await service.getSnapshot({ forceRefresh });
-    statusBadge.dataset.state = snapshot.sourceState === 'live' ? 'live' : 'fallback';
-    statusBadge.textContent = snapshot.sourceState === 'live' ? 'Datos en vivo' : 'Modo referencia local';
+    if (snapshot.sourceState === 'live') {
+      setStatus('live', 'status.live');
+    } else {
+      setStatus('fallback', 'status.fallback');
+    }
     renderVeCards();
     renderConversion();
     renderHomeTrendSummary();
   }
+
+  window.addEventListener('rc:lang', () => {
+    statusBadge.textContent = t(lastStatusKey, lastStatusVars);
+    renderNetworkFooter(footerRoot, cfg);
+  initProFunnel(cfg, {
+    getSummaryText: (pass) => `${resultMain.textContent} · ${resultRate.textContent} · RateCents (${pass})`
+  });
+    renderVeCards();
+    renderConversion();
+    renderHomeTrendSummary();
+  });
 
   amountInput.addEventListener('input', renderConversion);
   fromSelect.addEventListener('change', renderConversion);
@@ -192,7 +236,7 @@ initHome().catch((err) => {
   const statusBadge = document.getElementById('rates-status');
   if (statusBadge) {
     statusBadge.dataset.state = 'error';
-    statusBadge.textContent = `Error de inicializacion: ${err.message}`;
+    statusBadge.textContent = t('status.error', { msg: err.message });
   }
 });
 

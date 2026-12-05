@@ -3,7 +3,7 @@
 **Proyecto:** `P013-TasaKambio` (Calculadora cambiaria enfocada en Venezuela + Proyección referencial `X` + Artículos estáticos del ecosistema `jw-solutions`)  
 **Ruta local:** `D:\IA_Model\TRAE\Proyectos\P013-TasaKambio`  
 **VPS objetivo:** `107.172.159.114` (`MemoryHigh=512M` / `MemoryMax=768M` — convivencia con `segubot.service`, `jw-api.service` y PostgreSQL).  
-**Última actualización:** 2026-11-29
+**Última actualización:** 2026-12-05 (Cierre técnico Fase 5 — Olas 1 a 4 · Guía Maestra v2.1)
 
 ---
 
@@ -15,8 +15,9 @@
 | **Fase 0B — Auditoría P001** | Auditoría en solo lectura de `P001-jw-solutions-website` (calculadora + manifiesto idempotente). | ✅ | Completada sin modificar ningún archivo de `P001`. Documentada en `docs/FASE1_ARQUITECTURA_MVP.md`. |
 | **Fase 1 — Base MVP** | Calculadora bidireccional multi-país (`VES`, `USD`, `EUR`, `COP`, `CLP`, `PEN`), Historial/Proyección `X`, Caché TTL, Manifiesto estático `posts`, Footer `Explore More jw-solutions` sin `P014-SeguBot` y pruebas. | ✅ | Base funcional completa, parametrizada a `ratecents.jw-solutions.com` y verificada con `node --test` + `unittest`. |
 | **Fase 2 — Manual de Marca y Activos (`RateCents`)** | Manual de Marca definitivo, tokens WCAG 2.2 AA y activos SVG/ICO/PNG dentro del presupuesto `< 120 KB`. | ✅ | Completada: `docs/MANUAL_MARCA_RATECENTS.md`, 6 activos optimizados en `assets/`, tokens en `main.css` y vistas/posts integrados. |
-| **Fase 3 — Integración Ecosistema y Despliegue** | Despliegue estático en `ratecents.jw-solutions.com`, snapshot histórico estático y activación coordinada de enlaces en `P001`/`P011`/`P012`. | 🧊 | Diagnóstico VPS/DNS cerrado en `docs/FASE3_DESPLIEGUE_ENTORNO.md` (sin `vhost` ni DNS aún) y plan de enlace en `docs/FASE3_PLAN_ENLACE_P001.md`. **BLOQUEADA** hasta habilitación de entorno y orden de [J]. |
+| **Fase 3 — Integración Ecosistema y Despliegue** | Despliegue estático en `ratecents.jw-solutions.com` (Workers Static Assets `p013-tasakambio`) y activación coordinada de enlaces en `P001`/`P011`/`P012`. | ⚠️ | **Pendiente #1 (2026-12-05):** DNS y SSL ya activos en Cloudflare (`p013-tasakambio` v9), `.assetsignore` creado; subida de v10 (Olas 1–4) bloqueada por falta de sesión `wrangler login` o scope `workers-scripts.write` en conector Cloudflare. **Pendiente #2 (`P001` + flags)** permanece en espera hasta verificar `HTTP 200` de v10 y autorización de [J]. |
 | **Fase 4 — Medición, Rendimiento y Hardening VPS** | Verificación de peso estático, caché TTL, accesibilidad WCAG 2.2 AA y presupuesto de RAM/CPU/disco en VPS `107.172.159.114`. | ✅ | Auditoría local y mediciones reales en solo lectura del VPS completadas (2026-11-29). |
+| **Fase 5 — Alineación Guía Maestra v2.1 (Olas 1–4)** | Ola 1: seguridad/CSP/CSS modular (`¢ ·`). Ola 2: header `< 72px`/i18n 7 idiomas/`disclosure.js`. Ola 3: Freemium→Pro (`api-client.js` + `<dialog>`). Ola 4: `build_static_pages.py`, SEO e IndexNow. | ✅ | **100 % completada (2026-12-05):** `scripts/build_static_pages.py` determinista, 6 pares SEO (`pares/*`), 2 guías (`posts/*`), `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, scripts Node legados retirados, 4 presupuestos v2.1 en verde y **listo para despliegue Edge en Cloudflare Pages** (flags en `false` hasta orden de [J]). |
 
 ---
 
