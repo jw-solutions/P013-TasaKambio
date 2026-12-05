@@ -180,40 +180,52 @@
     "p013SelfActive": true,
     "outboundToP013Enabled": true,
     "excludedProjects": [],
-    "networkTitle": "Explore More jw-solutions",
-    "networkSubtitle": "Herramientas y plataformas activas del ecosistema JW Solutions",
+    "networkTitle": "+ jw-solutions",
+    "networkSubtitle": "Sitios y herramientas activas del ecosistema JW Solutions.",
     "networkItems": [
       {
-        "id": "P001-jw-solutions-website",
+        "id": "jw-solutions",
         "name": "JW Solutions",
-        "description": "Consultoria en BI, automatizacion con IA y analitica para PYMEs.",
+        "tag": "Hub",
+        "icon": "hub",
+        "description": "Portal central de arquitectura, soluciones digitales y productos web.",
         "url": "https://jw-solutions.com/",
         "status": "active",
+        "current": false,
         "showInFooter": true
       },
       {
-        "id": "P012-jw-solutions-Formatter",
-        "name": "Code Formatter & Auto-Doc AI",
-        "description": "Formateador determinista, diagnostico sintactico y documentacion automatica con IA en 10 lenguajes.",
-        "url": "https://formatter.jw-solutions.com/",
-        "status": "active",
-        "showInFooter": true
-      },
-      {
-        "id": "P011-jw-solutions-CodeLabStudio",
-        "name": "CodeLab Studio",
-        "description": "Academia interactiva de codigo limpio con rutas profesionales, retos en el navegador y certificados verificables.",
+        "id": "codelabstudio",
+        "name": "CodeLabStudio",
+        "tag": "Academia",
+        "icon": "academy",
+        "description": "Rutas prácticas de desarrollo, laboratorios guiados y tips semanales.",
         "url": "https://codelab.jw-solutions.com/",
         "status": "active",
+        "current": false,
         "showInFooter": true
       },
       {
-        "id": "P013-TasaKambio",
-        "name": "RateCents",
-        "description": "Calculadora cambiaria y proyeccion referencial enfocada en Venezuela.",
+        "id": "code-formatter",
+        "name": "Code Formatter",
+        "tag": "Herramienta",
+        "icon": "formatter",
+        "description": "Formateador, validador y limpiador de código multi-lenguaje en cliente.",
+        "url": "https://formatter.jw-solutions.com/",
+        "status": "active",
+        "current": false,
+        "showInFooter": true
+      },
+      {
+        "id": "tasakambio",
+        "name": "TasaKambio",
+        "tag": "Calculadora",
+        "icon": "calculator",
+        "description": "Calculadora cambiaria rápida y comparador de tasas en tiempo real.",
         "url": "https://ratecents.jw-solutions.com/",
         "status": "active",
-        "showInFooter": false
+        "current": true,
+        "showInFooter": true
       }
     ]
   }
