@@ -185,8 +185,8 @@
     "topicFocus": "Temas de interes y casos practicos vinculados a las plataformas activas del ecosistema JW Solutions."
   },
   "ecosystemLinks": {
-    "p013SelfActive": false,
-    "outboundToP013Enabled": false,
+    "p013SelfActive": true,
+    "outboundToP013Enabled": true,
     "excludedProjects": [],
     "networkTitle": "+ jw-solutions",
     "networkSubtitle": "Sitios y herramientas activas del ecosistema JW Solutions.",

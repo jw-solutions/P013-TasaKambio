@@ -1,6 +1,6 @@
 # Registro de Pendientes — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 4 v2.1 — Cierre técnico)  
+**Última actualización:** 2026-12-05 (Cierre total — 0 pendientes abiertos)  
 **Estándar:** Doble Semáforo obligatorio (Progreso y Severidad en columnas separadas).
 
 ---
@@ -35,7 +35,7 @@
 | `O3-01` | Ejecutar **Ola 3 v2.1**: `api-client.js` (`credentials: 'include'`, CSRF en memoria, degradación offline), comparativa Plan Básico ($0) vs Pro (`30d/90d/365d` + Trial 7d), `modal-dialog.js` (`<dialog id="rc-pro-dialog">` con foco y portapapeles) y paridad 1:1 en 7 idiomas | ✅ | `22/22` `node --check`, `8/8` `node --test`, `12/12` `unittest`, `MANIFEST OK`, 4 presupuestos v2.1 en verde. |
 | `O4-01` | Ejecutar **Ola 4 v2.1**: `scripts/build_static_pages.py` determinista, 6 páginas SEO (`pares/*`), `posts/*`, `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, retiro de scripts Node legados y compuertas QA v2.1 | ✅ | Idempotencia x2 OK, `20/20` `node --check`, `7/7` `node --test`, `13/13` `unittest`, 4 presupuestos v2.1 en verde; listo para despliegue Edge (flags `false`). |
 | `P1-01` | **Pendiente #1 — Git Push + IndexNow + Despliegue Edge v10** en Worker Static Assets `p013-tasakambio` (`ratecents.jw-solutions.com`) | ✅ | Desplegado en vivo en Cloudflare Edge (`6/6 HTTP 200` con nuevos ETags y CSP 1:1 con `https://api.jw-solutions.com`, `.wrangler/` excluido y purgado `404`, IndexNow `workflow_dispatch` en `success`). |
-| `P2-01` | **Pendiente #2 — Enlace coordinado en `P001` + encendido de flags (`p013SelfActive`, `outboundToP013Enabled`)** | 🧊 | **Único pendiente abierto:** listo tras `6/6 HTTP 200` verificado en vivo; en espera de autorización expresa de [J]. `P001` 100 % intacto. |
+| `P2-01` | **Pendiente #2 — Enlace coordinado en `P001` + encendido de flags (`p013SelfActive`, `outboundToP013Enabled`)** | ✅ | **Completado (2026-12-05):** respaldo `.bak` generado fuera del repo, `RateCents` enlazado en `P001/index.html` (`#herramientas`, `#ecosystem-strip` con isotipo `¢ ·` y `#modal-tool-fx`), `P001` pusheado (`HTTP 200`), flags encendidos en `site.config.json`, `P013` re-desplegado en Edge (`HTTP 200`) y suites 100 % PASS. **0 pendientes abiertos.** |
 
 ---
 
@@ -45,5 +45,5 @@
 | :--- | :--- | :---: | :---: | :--- |
 | `PT-01` | **Compuerta de Marca (`TasaKambio` → `RateCents`):** resuelta adoptando `RateCents` en `ratecents.jw-solutions.com`. | ✅ | 🟢 | Cerrada (`APPROVED_SUBDOMAIN`). Migración futura a `.com`/`.app` queda lista en 1 línea de `site.config.json`. |
 | `PT-02` | **Serie histórica real persistida:** actualmente `rates-service.js` genera serie anclada determinista en cliente hasta conectar cron/snapshot estático `data/history-ve.json`. | ❓ | 🟡 | En Fase 3, generar JSON estático diario ligero fuera del VPS (GitHub Actions) sin proceso residente. |
-| `PT-03` | **Activación de enlaces en ecosistema (`P001`, `P011`, `P012`):** desactivados hasta verificar despliegue en vivo de `ratecents.jw-solutions.com`. | 🧊 | 🟢 | Ejecutar solo tras despliegue verificado y autorización expresa de [J] para tocar `P001`. |
+| `PT-03` | **Activación de enlaces en ecosistema (`P001` ↔ `RateCents`):** enlace activo en `jw-solutions.com` y flags encendidos en `site.config.json`. | ✅ | 🟢 | Ejecutado y verificado en vivo bajo autorización expresa de [J] (2026-12-05). |
 | `PT-04` | **Fase 2 (Manual de Marca `RateCents` y activos gráficos WCAG 2.2 AA):** completada y verificada dentro de `< 120 KB`. | ✅ | 🟢 | Manual, 6 activos optimizados y tokens integrados en producción local. |

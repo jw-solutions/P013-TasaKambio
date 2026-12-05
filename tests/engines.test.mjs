@@ -26,11 +26,11 @@ import { buildDeterministicNarrative, buildAiNarrativePayload } from '../src/js/
 
 const siteConfig = JSON.parse(fs.readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
 
-test('site.config.json pasa validacion integral, flags apagados y 7 idiomas', () => {
+test('site.config.json pasa validacion integral, flags activos y 7 idiomas', () => {
   const errors = validateSiteConfig(siteConfig);
   assert.deepEqual(errors, []);
-  assert.equal(siteConfig.ecosystemLinks.p013SelfActive, false);
-  assert.equal(siteConfig.ecosystemLinks.outboundToP013Enabled, false);
+  assert.equal(siteConfig.ecosystemLinks.p013SelfActive, true);
+  assert.equal(siteConfig.ecosystemLinks.outboundToP013Enabled, true);
   assert.deepEqual(siteConfig.brand.supportedLocales, ['es', 'en', 'pt-BR', 'pt-PT', 'fr', 'de', 'it']);
 
   const codes = getActiveCurrencies(siteConfig).map((c) => c.code);

@@ -51,8 +51,8 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         )
         self.assertEqual(cfg["cache"]["storagePrefix"], "rc_rates_cache_v1")
         self.assertEqual(cfg["securityAndCompliance"]["maxInputBytesUtf8"], 16384)
-        self.assertFalse(cfg["ecosystemLinks"]["p013SelfActive"])
-        self.assertFalse(cfg["ecosystemLinks"]["outboundToP013Enabled"])
+        self.assertTrue(cfg["ecosystemLinks"]["p013SelfActive"])
+        self.assertTrue(cfg["ecosystemLinks"]["outboundToP013Enabled"])
         self.assertTrue((ROOT / "_headers").exists(), "Debe existir _headers en raiz")
 
         excluded_sections = set(cfg["securityAndCompliance"]["excludedSections"])
