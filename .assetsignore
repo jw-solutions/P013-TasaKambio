@@ -1,7 +1,9 @@
 .git/
 .github/
 .pytest_cache/
+.wrangler/
 .gitignore
+.assetsignore
 CLAUDE.md
 TRAE.md
 docs/

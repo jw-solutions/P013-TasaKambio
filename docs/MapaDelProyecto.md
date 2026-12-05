@@ -10,7 +10,7 @@
 | Archivo | Capa | Razón de Ser | Depende de | Impacta a |
 | :--- | :--- | :--- | :--- | :--- |
 | `.gitignore` | Gobierno / Git | Excluye `.env*`, `*.db`, `*.bak*`, `*.tmp` y caches locales. | — | Repositorio Git local |
-| `.assetsignore` | Despliegue / Edge | Excluye `docs/`, `tests/`, `scripts/`, `content/`, `.git/` y espejos del bundle estático en Cloudflare Workers Static Assets. | — | `wrangler deploy --assets .` |
+| `.assetsignore` | Despliegue / Edge | Excluye `docs/`, `tests/`, `scripts/`, `content/`, `.git/`, `.wrangler/` y espejos del bundle estático en Cloudflare Workers Static Assets. | — | `wrangler deploy --assets .` |
 | `CLAUDE.md` | Gobierno / Espejo | Fuente de verdad técnica local del proyecto (espejo de `TRAE.md`). | `docs/*`, `site.config.json` | Sesiones Claude Code / Antigravity |
 | `TRAE.md` | Gobierno / Espejo | Fuente de verdad técnica local del proyecto (espejo de `CLAUDE.md`). | `docs/*`, `site.config.json` | Sesiones TRAE / Antigravity |
 | `site.config.json` | Configuración | Configuración maestra desacoplada (marca, dominio, mercados, caché TTL, proyección, exclusiones y enlaces de red). | — | `src/config/site-config.js`, `scripts/build-posts.js`, `tests/*` |
