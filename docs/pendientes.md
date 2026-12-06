@@ -1,6 +1,6 @@
 # Registro de Pendientes — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 5A completada — 0 pendientes abiertos)  
+**Última actualización:** 2026-12-05 (Ola 5B completada — 0 pendientes abiertos)  
 **Estándar:** Doble Semáforo obligatorio (Progreso y Severidad en columnas separadas).
 
 ---
@@ -36,7 +36,8 @@
 | `O4-01` | Ejecutar **Ola 4 v2.1**: `scripts/build_static_pages.py` determinista, 6 páginas SEO (`pares/*`), `posts/*`, `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, retiro de scripts Node legados y compuertas QA v2.1 | ✅ | Idempotencia x2 OK, `20/20` `node --check`, `7/7` `node --test`, `13/13` `unittest`, 4 presupuestos v2.1 en verde; listo para despliegue Edge (flags `false`). |
 | `P1-01` | **Pendiente #1 — Git Push + IndexNow + Despliegue Edge v10** en Worker Static Assets `p013-tasakambio` (`ratecents.jw-solutions.com`) | ✅ | Desplegado en vivo en Cloudflare Edge (`6/6 HTTP 200` con nuevos ETags y CSP 1:1 con `https://api.jw-solutions.com`, `.wrangler/` excluido y purgado `404`, IndexNow `workflow_dispatch` en `success`). |
 | `P2-01` | **Pendiente #2 — Enlace coordinado en `P001` + encendido de flags (`p013SelfActive`, `outboundToP013Enabled`)** | ✅ | **Completado (2026-12-05):** respaldo `.bak` generado fuera del repo, `RateCents` enlazado en `P001/index.html` (`#herramientas`, `#ecosystem-strip` con isotipo `¢ ·` y `#modal-tool-fx`), `P001` pusheado (`HTTP 200`), flags encendidos en `site.config.json`, `P013` re-desplegado en Edge (`HTTP 200`) y suites 100 % PASS. |
-| `O5A-01` | **Ola 5A — UX 1-Toque, Brecha %, Copiar Resumen, Semáforo de Volatilidad y Gráfico SVG Interactivo** | ✅ | **Completada (2026-12-05):** chips rápidos (`10/20/50/100/500`), `#rc-copy-summary-btn` + `aria-live`, píldora contextual de brecha `BCV` vs. mercado (%), `volatilityLevel` + semáforo AAA y nodos SVG enfocables por teclado con `.chart-readout`; paridad i18n en 7 idiomas (`<= 9.14 KB`), `20/20` `node --check`, `9/9` `node --test`, `14/14` `unittest`, 4 presupuestos v2.1 en verde (`147.20 KB` portada). **0 pendientes abiertos.** |
+| `O5A-01` | **Ola 5A — UX 1-Toque, Brecha %, Copiar Resumen, Semáforo de Volatilidad y Gráfico SVG Interactivo** | ✅ | **Completada (2026-12-05):** chips rápidos (`10/20/50/100/500`), `#rc-copy-summary-btn` + `aria-live`, píldora contextual de brecha `BCV` vs. mercado (%), `volatilityLevel` + semáforo AAA y nodos SVG enfocables por teclado con `.chart-readout`; paridad i18n en 7 idiomas (`<= 9.14 KB`), `20/20` `node --check`, `9/9` `node --test`, `14/14` `unittest`, 4 presupuestos v2.1 en verde (`147.20 KB` portada). |
+| `O5B-01` | **Ola 5B — SEO Programático (20 Corredores + `FAQPage`), `/widget.html` y PWA Offline (`manifest.webmanifest` + `sw.js`)** | ✅ | **Completada (2026-12-05):** `20` pares SEO (`<= 11.43 KB`/pág.) con tabla directa/inversa y `FAQPage`, `24` URLs en `sitemap.xml`, `/widget.html` + generador `<iframe>` en 7 idiomas, PWA instalable con `sw.js` (*Network-Only* en APIs) y CSP con `frame-ancestors *` exclusivo en `/widget.html`; `22/22` `node --check`, `9/9` `node --test`, `15/15` `unittest`, portada `155.37 KB`, total `509.23 KB`, Edge `HTTP 200` + IndexNow. **0 pendientes abiertos.** |
 
 ---
 

@@ -35,15 +35,31 @@ SECRET_OR_PII_PATTERNS = (
 )
 
 PRIORITY_PAIRS = (
+    # Cruces directos e inversos principales (12)
     ("usd-a-ves", "USD", "VES", "Dólar estadounidense (USD) a Bolívar venezolano (VES)"),
-    ("eur-a-ves", "EUR", "VES", "Euro (EUR) a Bolívar venezolano (VES)"),
-    ("cop-a-ves", "COP", "VES", "Peso colombiano (COP) a Bolívar venezolano (VES)"),
-    ("clp-a-ves", "CLP", "VES", "Peso chileno (CLP) a Bolívar venezolano (VES)"),
-    ("pen-a-ves", "PEN", "VES", "Sol peruano (PEN) a Bolívar venezolano (VES)"),
     ("ves-a-usd", "VES", "USD", "Bolívar venezolano (VES) a Dólar estadounidense (USD)"),
+    ("eur-a-ves", "EUR", "VES", "Euro (EUR) a Bolívar venezolano (VES)"),
+    ("ves-a-eur", "VES", "EUR", "Bolívar venezolano (VES) a Euro (EUR)"),
+    ("cop-a-ves", "COP", "VES", "Peso colombiano (COP) a Bolívar venezolano (VES)"),
+    ("ves-a-cop", "VES", "COP", "Bolívar venezolano (VES) a Peso colombiano (COP)"),
+    ("clp-a-ves", "CLP", "VES", "Peso chileno (CLP) a Bolívar venezolano (VES)"),
+    ("ves-a-clp", "VES", "CLP", "Bolívar venezolano (VES) a Peso chileno (CLP)"),
+    ("pen-a-ves", "PEN", "VES", "Sol peruano (PEN) a Bolívar venezolano (VES)"),
+    ("ves-a-pen", "VES", "PEN", "Bolívar venezolano (VES) a Sol peruano (PEN)"),
+    ("eur-a-usd", "EUR", "USD", "Euro (EUR) a Dólar estadounidense (USD)"),
+    ("usd-a-eur", "USD", "EUR", "Dólar estadounidense (USD) a Euro (EUR)"),
+    # Cruces regionales de remesas (8)
+    ("usd-a-cop", "USD", "COP", "Dólar estadounidense (USD) a Peso colombiano (COP)"),
+    ("cop-a-usd", "COP", "USD", "Peso colombiano (COP) a Dólar estadounidense (USD)"),
+    ("usd-a-clp", "USD", "CLP", "Dólar estadounidense (USD) a Peso chileno (CLP)"),
+    ("clp-a-usd", "CLP", "USD", "Peso chileno (CLP) a Dólar estadounidense (USD)"),
+    ("usd-a-pen", "USD", "PEN", "Dólar estadounidense (USD) a Sol peruano (PEN)"),
+    ("pen-a-usd", "PEN", "USD", "Sol peruano (PEN) a Dólar estadounidense (USD)"),
+    ("clp-a-cop", "CLP", "COP", "Peso chileno (CLP) a Peso colombiano (COP)"),
+    ("cop-a-clp", "COP", "CLP", "Peso colombiano (COP) a Peso chileno (CLP)"),
 )
 
-REFERENCE_AMOUNTS = (1, 10, 50, 100, 500, 1000)
+REFERENCE_AMOUNTS = (1, 5, 10, 20, 50, 100, 500, 1000)
 
 
 def extract_csp_from_headers(root_dir: Path = ROOT) -> str:
@@ -51,7 +67,10 @@ def extract_csp_from_headers(root_dir: Path = ROOT) -> str:
     m = re.search(r"^\s*Content-Security-Policy:\s*(.+)$", headers_text, re.MULTILINE)
     if not m:
         raise ValueError("No se encontro Content-Security-Policy en _headers")
-    return m.group(1).strip()
+    raw_csp = m.group(1).strip()
+    # frame-ancestors solo aplica en cabeceras HTTP; las etiquetas <meta> conservan la politica base 1:1.
+    meta_csp = re.sub(r";\s*frame-ancestors\s+[^;]+", "", raw_csp).strip().rstrip(";")
+    return meta_csp
 
 
 def resolve_canonical_base_url(cfg: dict) -> str:
@@ -114,28 +133,79 @@ def build_header_html(brand_name: str, badge_key: str, badge_text: str, rel_root
   </header>"""
 
 
-def build_json_ld(base_url: str, brand_name: str, canonical_url: str, title: str, description: str, section_label: str, date_iso: str) -> str:
+def build_pair_faqs(from_code: str, to_code: str, eff_rate: float, inv_rate: float) -> list[tuple[str, str]]:
+    involves_ves = from_code == "VES" or to_code == "VES"
+    ref_note = (
+        "En pares con bolívar venezolano (VES), RateCents permite elegir entre referencia oficial BCV, referencia de mercado/intermediación (P2P) o promedio referencial directamente en la calculadora en vivo."
+        if involves_ves
+        else f"RateCents consulta tasas globales de referencia para el corredor {from_code}/{to_code} con caché TTL en cliente y degradación offline segura."
+    )
+    return [
+        (
+            f"¿Cuánto equivale 1 {from_code} en {to_code}?",
+            f"Como punto de partida estático, 1 {from_code} equivale aproximadamente a {eff_rate:,.4f} {to_code} (inversa: 1 {to_code} = {inv_rate:,.4f} {from_code}). Abre la calculadora interactiva para obtener la cotización actualizada en tiempo real.",
+        ),
+        (
+            f"¿Cómo se actualiza la tasa de cambio de {from_code} a {to_code} en RateCents?",
+            ref_note,
+        ),
+        (
+            f"¿Puedo convertir montos rápidos y compartir el resumen de {from_code} a {to_code}?",
+            f"Sí. En la calculadora principal dispones de botones de 1 toque (10, 20, 50, 100 y 500), inversión instantánea {from_code} ↔ {to_code} y copia limpia del resumen al portapapeles.",
+        ),
+        (
+            f"¿Estas equivalencias de {from_code} a {to_code} constituyen asesoría financiera?",
+            "No. Todas las tablas y conversiones son estrictamente informativas y referenciales; no constituyen asesoría financiera ni garantía de tasa de liquidación bancaria o cambiaria.",
+        ),
+    ]
+
+
+def build_json_ld(
+    base_url: str,
+    brand_name: str,
+    canonical_url: str,
+    title: str,
+    description: str,
+    section_label: str,
+    date_iso: str,
+    faqs: list[tuple[str, str]] | None = None,
+) -> str:
+    graph_nodes: list[dict] = [
+        {
+            "@type": "TechArticle",
+            "headline": title,
+            "description": description,
+            "datePublished": date_iso,
+            "dateModified": date_iso,
+            "inLanguage": "es",
+            "url": canonical_url,
+            "publisher": {"@type": "Organization", "name": brand_name, "url": base_url},
+        },
+        {
+            "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": brand_name, "item": f"{base_url}/"},
+                {"@type": "ListItem", "position": 2, "name": section_label, "item": canonical_url},
+            ],
+        },
+    ]
+    if faqs:
+        graph_nodes.append(
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": q,
+                        "acceptedAnswer": {"@type": "Answer", "text": a},
+                    }
+                    for q, a in faqs
+                ],
+            }
+        )
     graph = {
         "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "TechArticle",
-                "headline": title,
-                "description": description,
-                "datePublished": date_iso,
-                "dateModified": date_iso,
-                "inLanguage": "es",
-                "url": canonical_url,
-                "publisher": {"@type": "Organization", "name": brand_name, "url": base_url},
-            },
-            {
-                "@type": "BreadcrumbList",
-                "itemListElement": [
-                    {"@type": "ListItem", "position": 1, "name": brand_name, "item": f"{base_url}/"},
-                    {"@type": "ListItem", "position": 2, "name": section_label, "item": canonical_url},
-                ],
-            },
-        ],
+        "@graph": graph_nodes,
     }
     return json.dumps(graph, ensure_ascii=False, separators=(",", ":"))
 
@@ -163,15 +233,36 @@ def render_pair_page(
     from_rate = float(currencies_by_code[from_code]["usdFallbackRate"])
     to_rate = float(currencies_by_code[to_code]["usdFallbackRate"])
     eff_rate = to_rate / from_rate
+    inv_rate = from_rate / to_rate
 
     rows_html = []
     for amt in REFERENCE_AMOUNTS:
         converted = amt * eff_rate
+        inv_converted = amt * inv_rate
         rows_html.append(
-            f"              <tr><td>{amt:,} {from_code}</td><td>{converted:,.2f} {to_code}</td></tr>"
+            f"              <tr><td>{amt:,} {from_code}</td><td>{converted:,.2f} {to_code}</td><td>{amt:,} {to_code}</td><td>{inv_converted:,.2f} {from_code}</td></tr>"
         )
     table_rows = "\n".join(rows_html)
-    json_ld = build_json_ld(base_url, brand_name, canonical_url, title, description, f"{from_code} / {to_code}", build_date)
+
+    faqs = build_pair_faqs(from_code, to_code, eff_rate, inv_rate)
+    faq_items_html = "\n".join(
+        f"""        <details class="faq-item">
+          <summary class="faq-item__q">{html.escape(q)}</summary>
+          <p class="faq-item__a">{html.escape(a)}</p>
+        </details>"""
+        for q, a in faqs
+    )
+
+    json_ld = build_json_ld(
+        base_url,
+        brand_name,
+        canonical_url,
+        title,
+        description,
+        f"{from_code} / {to_code}",
+        build_date,
+        faqs=faqs,
+    )
     hreflangs = build_hreflang_links(canonical_url)
     header_html = build_header_html(brand_name, "brand.badgeCalc", "Precisión al centavo", "../../")
     disclaimer = html.escape(str(cfg["projection"]["disclaimer"]))
@@ -215,14 +306,16 @@ def render_pair_page(
         <a class="btn btn--primary" href="../../index.html?from={from_code}&amp;to={to_code}">Abrir en calculadora en vivo</a>
       </header>
 
-      <p class="summary-body">Tasa base de referencia estática: <strong>1 {from_code} = {eff_rate:,.4f} {to_code}</strong>. Para consultar tasas actualizadas en vivo o proyectar escenarios a fecha futura X, abre el par directamente en la calculadora interactiva.</p>
+      <p class="summary-body">Tasa base de referencia estática: <strong>1 {from_code} = {eff_rate:,.4f} {to_code}</strong> (inversa: <strong>1 {to_code} = {inv_rate:,.4f} {from_code}</strong>). Los valores de esta tabla son referenciales; abre la calculadora interactiva para actualizar la tasa en tiempo real o proyectar escenarios a fecha futura X.</p>
 
       <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
-              <th scope="col">Monto en {from_code}</th>
-              <th scope="col">Referencia estimada en {to_code}</th>
+              <th scope="col">Directa ({from_code})</th>
+              <th scope="col">Equivalente ({to_code})</th>
+              <th scope="col">Inversa ({to_code})</th>
+              <th scope="col">Equivalente ({from_code})</th>
             </tr>
           </thead>
           <tbody>
@@ -230,6 +323,13 @@ def render_pair_page(
           </tbody>
         </table>
       </div>
+
+      <section class="faq-section" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="section-title">Preguntas frecuentes sobre {from_code} a {to_code}</h2>
+        <div class="faq-list">
+{faq_items_html}
+        </div>
+      </section>
 
       <p class="disclaimer-box" role="note" data-i18n="proj.disclaimer">{disclaimer}</p>
     </article>

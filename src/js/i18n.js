@@ -164,7 +164,19 @@ export const BASE_ES = Object.freeze({
   'chart.historyPoint': '{date} · Referencia observada: {rate} VES',
   'chart.projPoint': '{date} (+{days}d) · Conservador: {conservative} | Base: {base} | Optimista: {optimistic} VES',
   'chart.pointAriaHistory': 'Dato histórico {date}: {rate} VES',
-  'chart.pointAriaProj': 'Proyección {date} (+{days} días): Conservador {conservative}, Base {base}, Optimista {optimistic} VES'
+  'chart.pointAriaProj': 'Proyección {date} (+{days} días): Conservador {conservative}, Base {base}, Optimista {optimistic} VES',
+  'widgetGen.eyebrow': 'Integración para sitios y blogs',
+  'widgetGen.heading': 'Generador de Widget embebible (iframe)',
+  'widgetGen.toggle': 'Mostrar u ocultar código embebible',
+  'widgetGen.lead': 'Incrusta el conversor ligero de RateCents en tu sitio web o blog sin afectar el rendimiento.',
+  'widgetGen.fromLabel': 'Moneda origen',
+  'widgetGen.toLabel': 'Moneda destino',
+  'widgetGen.amountLabel': 'Monto inicial',
+  'widgetGen.codeLabel': 'Código HTML listo para pegar',
+  'widgetGen.copyBtn': 'Copiar código iframe',
+  'widgetGen.previewBtn': 'Abrir vista previa',
+  'widgetGen.copyOk': 'Código iframe copiado al portapapeles.',
+  'widgetGen.copyFail': 'No se pudo copiar el código automáticamente.'
 });
 
 const dictCache = new Map([['es', BASE_ES]]);

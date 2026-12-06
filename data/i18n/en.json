@@ -143,5 +143,17 @@
   "chart.historyPoint": "{date} · Observed reference: {rate} VES",
   "chart.projPoint": "{date} (+{days}d) · Conservative: {conservative} | Base: {base} | Optimistic: {optimistic} VES",
   "chart.pointAriaHistory": "Historical point {date}: {rate} VES",
-  "chart.pointAriaProj": "Projection {date} (+{days} days): Conservative {conservative}, Base {base}, Optimistic {optimistic} VES"
+  "chart.pointAriaProj": "Projection {date} (+{days} days): Conservative {conservative}, Base {base}, Optimistic {optimistic} VES",
+  "widgetGen.eyebrow": "Site and blog integration",
+  "widgetGen.heading": "Embeddable Widget Generator (iframe)",
+  "widgetGen.toggle": "Show or hide embed code",
+  "widgetGen.lead": "Embed the lightweight RateCents converter on your website or blog without hurting performance.",
+  "widgetGen.fromLabel": "Source currency",
+  "widgetGen.toLabel": "Target currency",
+  "widgetGen.amountLabel": "Initial amount",
+  "widgetGen.codeLabel": "Ready-to-paste HTML snippet",
+  "widgetGen.copyBtn": "Copy iframe code",
+  "widgetGen.previewBtn": "Open preview",
+  "widgetGen.copyOk": "Iframe code copied to clipboard.",
+  "widgetGen.copyFail": "Could not copy the code automatically."
 }

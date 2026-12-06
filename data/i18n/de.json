@@ -143,5 +143,17 @@
   "chart.historyPoint": "{date} · Beobachtete Referenz: {rate} VES",
   "chart.projPoint": "{date} (+{days}T) · Konservativ: {conservative} | Basis: {base} | Optimistisch: {optimistic} VES",
   "chart.pointAriaHistory": "Historischer Punkt {date}: {rate} VES",
-  "chart.pointAriaProj": "Prognose {date} (+{days} Tage): Konservativ {conservative}, Basis {base}, Optimistisch {optimistic} VES"
+  "chart.pointAriaProj": "Prognose {date} (+{days} Tage): Konservativ {conservative}, Basis {base}, Optimistisch {optimistic} VES",
+  "widgetGen.eyebrow": "Integration für Websites und Blogs",
+  "widgetGen.heading": "Einbettbarer Widget-Generator (iframe)",
+  "widgetGen.toggle": "Einbettungscode anzeigen oder ausblenden",
+  "widgetGen.lead": "Betten Sie den schlanken RateCents-Umrechner ohne Leistungseinbußen auf Ihrer Website oder Ihrem Blog ein.",
+  "widgetGen.fromLabel": "Ausgangswährung",
+  "widgetGen.toLabel": "Zielwährung",
+  "widgetGen.amountLabel": "Anfangsbetrag",
+  "widgetGen.codeLabel": "Fertiger HTML-Code zum Einfügen",
+  "widgetGen.copyBtn": "Iframe-Code kopieren",
+  "widgetGen.previewBtn": "Vorschau öffnen",
+  "widgetGen.copyOk": "Iframe-Code in die Zwischenablage kopiert.",
+  "widgetGen.copyFail": "Code konnte nicht automatisch kopiert werden."
 }

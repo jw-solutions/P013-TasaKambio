@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'">
+  <meta name="description" content="Widget embebible RateCents: conversor cambiario compacto en tiempo real para Venezuela y LATAM/Europa.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://ratecents.jw-solutions.com/">
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg">
+  <title>Widget RateCents — Conversor Cambiario</title>
+  <link rel="stylesheet" href="./src/styles/tokens.css">
+  <link rel="stylesheet" href="./src/styles/base.css">
+  <link rel="stylesheet" href="./src/styles/components.css">
+</head>
+<body class="widget-body">
+  <main class="widget-shell" aria-labelledby="widget-title">
+    <header class="widget-head">
+      <a class="widget-brand" href="https://ratecents.jw-solutions.com/" target="_blank" rel="noopener" aria-label="Abrir RateCents">
+        <img class="widget-wordmark" src="./assets/brand/wordmark.svg" alt="RateCents" width="132" height="26">
+      </a>
+      <span id="w-status" class="status-pill" data-state="loading" role="status" aria-live="polite">Cargando...</span>
+    </header>
+
+    <h1 id="widget-title" class="sr-only">Conversor cambiario RateCents</h1>
+
+    <div class="widget-grid">
+      <div class="field">
+        <label class="field__label" for="w-amount">Monto</label>
+        <input id="w-amount" class="field__control" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100">
+      </div>
+      <div class="field">
+        <label class="field__label" for="w-from">De</label>
+        <select id="w-from" class="field__control"></select>
+      </div>
+      <div class="widget-swap-wrap">
+        <button id="w-swap" type="button" class="btn btn--primary widget-swap-btn" aria-label="Invertir monedas">⇄</button>
+      </div>
+      <div class="field">
+        <label class="field__label" for="w-to">A</label>
+        <select id="w-to" class="field__control"></select>
+      </div>
+    </div>
+
+    <div class="widget-ref-row">
+      <label class="field__label" for="w-ve-ref">Ref. VES</label>
+      <select id="w-ve-ref" class="field__control widget-ref-select"></select>
+    </div>
+
+    <div class="widget-result" aria-live="polite">
+      <p id="w-result-main" class="widget-result__value">—</p>
+      <p id="w-result-rate" class="widget-result__meta">Consultando tasa...</p>
+    </div>
+
+    <footer class="widget-foot">
+      <span>Powered by <a class="widget-link" href="https://ratecents.jw-solutions.com/" target="_blank" rel="noopener">RateCents</a> · <a class="widget-link" href="https://jw-solutions.com/" target="_blank" rel="noopener">JW Solutions</a></span>
+    </footer>
+  </main>
+
+  <script type="module" src="./src/js/widget-page.js"></script>
+</body>
+</html>

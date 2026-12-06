@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'">
   <meta name="description" content="Tabla de referencia rápida y calculadora bidireccional para convertir Bolívar venezolano (VES) a Dólar estadounidense (USD) con precisión al centavo y trazabilidad de fuente.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ratecents.jw-solutions.com/pares/ves-a-usd/">
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="../../src/styles/tokens.css">
   <link rel="stylesheet" href="../../src/styles/base.css">
   <link rel="stylesheet" href="../../src/styles/components.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Convertir VES a USD — RateCents","description":"Tabla de referencia rápida y calculadora bidireccional para convertir Bolívar venezolano (VES) a Dólar estadounidense (USD) con precisión al centavo y trazabilidad de fuente.","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"es","url":"https://ratecents.jw-solutions.com/pares/ves-a-usd/","publisher":{"@type":"Organization","name":"RateCents","url":"https://ratecents.jw-solutions.com"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"RateCents","item":"https://ratecents.jw-solutions.com/"},{"@type":"ListItem","position":2,"name":"VES / USD","item":"https://ratecents.jw-solutions.com/pares/ves-a-usd/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Convertir VES a USD — RateCents","description":"Tabla de referencia rápida y calculadora bidireccional para convertir Bolívar venezolano (VES) a Dólar estadounidense (USD) con precisión al centavo y trazabilidad de fuente.","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"es","url":"https://ratecents.jw-solutions.com/pares/ves-a-usd/","publisher":{"@type":"Organization","name":"RateCents","url":"https://ratecents.jw-solutions.com"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"RateCents","item":"https://ratecents.jw-solutions.com/"},{"@type":"ListItem","position":2,"name":"VES / USD","item":"https://ratecents.jw-solutions.com/pares/ves-a-usd/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto equivale 1 VES en USD?","acceptedAnswer":{"@type":"Answer","text":"Como punto de partida estático, 1 VES equivale aproximadamente a 0.0183 USD (inversa: 1 USD = 54.5000 VES). Abre la calculadora interactiva para obtener la cotización actualizada en tiempo real."}},{"@type":"Question","name":"¿Cómo se actualiza la tasa de cambio de VES a USD en RateCents?","acceptedAnswer":{"@type":"Answer","text":"En pares con bolívar venezolano (VES), RateCents permite elegir entre referencia oficial BCV, referencia de mercado/intermediación (P2P) o promedio referencial directamente en la calculadora en vivo."}},{"@type":"Question","name":"¿Puedo convertir montos rápidos y compartir el resumen de VES a USD?","acceptedAnswer":{"@type":"Answer","text":"Sí. En la calculadora principal dispones de botones de 1 toque (10, 20, 50, 100 y 500), inversión instantánea VES ↔ USD y copia limpia del resumen al portapapeles."}},{"@type":"Question","name":"¿Estas equivalencias de VES a USD constituyen asesoría financiera?","acceptedAnswer":{"@type":"Answer","text":"No. Todas las tablas y conversiones son estrictamente informativas y referenciales; no constituyen asesoría financiera ni garantía de tasa de liquidación bancaria o cambiaria."}}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skip.main">Saltar al contenido principal</a>
@@ -80,26 +80,52 @@
         <a class="btn btn--primary" href="../../index.html?from=VES&amp;to=USD">Abrir en calculadora en vivo</a>
       </header>
 
-      <p class="summary-body">Tasa base de referencia estática: <strong>1 VES = 0.0183 USD</strong>. Para consultar tasas actualizadas en vivo o proyectar escenarios a fecha futura X, abre el par directamente en la calculadora interactiva.</p>
+      <p class="summary-body">Tasa base de referencia estática: <strong>1 VES = 0.0183 USD</strong> (inversa: <strong>1 USD = 54.5000 VES</strong>). Los valores de esta tabla son referenciales; abre la calculadora interactiva para actualizar la tasa en tiempo real o proyectar escenarios a fecha futura X.</p>
 
       <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
-              <th scope="col">Monto en VES</th>
-              <th scope="col">Referencia estimada en USD</th>
+              <th scope="col">Directa (VES)</th>
+              <th scope="col">Equivalente (USD)</th>
+              <th scope="col">Inversa (USD)</th>
+              <th scope="col">Equivalente (VES)</th>
             </tr>
           </thead>
           <tbody>
-              <tr><td>1 VES</td><td>0.02 USD</td></tr>
-              <tr><td>10 VES</td><td>0.18 USD</td></tr>
-              <tr><td>50 VES</td><td>0.92 USD</td></tr>
-              <tr><td>100 VES</td><td>1.83 USD</td></tr>
-              <tr><td>500 VES</td><td>9.17 USD</td></tr>
-              <tr><td>1,000 VES</td><td>18.35 USD</td></tr>
+              <tr><td>1 VES</td><td>0.02 USD</td><td>1 USD</td><td>54.50 VES</td></tr>
+              <tr><td>5 VES</td><td>0.09 USD</td><td>5 USD</td><td>272.50 VES</td></tr>
+              <tr><td>10 VES</td><td>0.18 USD</td><td>10 USD</td><td>545.00 VES</td></tr>
+              <tr><td>20 VES</td><td>0.37 USD</td><td>20 USD</td><td>1,090.00 VES</td></tr>
+              <tr><td>50 VES</td><td>0.92 USD</td><td>50 USD</td><td>2,725.00 VES</td></tr>
+              <tr><td>100 VES</td><td>1.83 USD</td><td>100 USD</td><td>5,450.00 VES</td></tr>
+              <tr><td>500 VES</td><td>9.17 USD</td><td>500 USD</td><td>27,250.00 VES</td></tr>
+              <tr><td>1,000 VES</td><td>18.35 USD</td><td>1,000 USD</td><td>54,500.00 VES</td></tr>
           </tbody>
         </table>
       </div>
+
+      <section class="faq-section" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="section-title">Preguntas frecuentes sobre VES a USD</h2>
+        <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Cuánto equivale 1 VES en USD?</summary>
+          <p class="faq-item__a">Como punto de partida estático, 1 VES equivale aproximadamente a 0.0183 USD (inversa: 1 USD = 54.5000 VES). Abre la calculadora interactiva para obtener la cotización actualizada en tiempo real.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Cómo se actualiza la tasa de cambio de VES a USD en RateCents?</summary>
+          <p class="faq-item__a">En pares con bolívar venezolano (VES), RateCents permite elegir entre referencia oficial BCV, referencia de mercado/intermediación (P2P) o promedio referencial directamente en la calculadora en vivo.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Puedo convertir montos rápidos y compartir el resumen de VES a USD?</summary>
+          <p class="faq-item__a">Sí. En la calculadora principal dispones de botones de 1 toque (10, 20, 50, 100 y 500), inversión instantánea VES ↔ USD y copia limpia del resumen al portapapeles.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Estas equivalencias de VES a USD constituyen asesoría financiera?</summary>
+          <p class="faq-item__a">No. Todas las tablas y conversiones son estrictamente informativas y referenciales; no constituyen asesoría financiera ni garantía de tasa de liquidación bancaria o cambiaria.</p>
+        </details>
+        </div>
+      </section>
 
       <p class="disclaimer-box" role="note" data-i18n="proj.disclaimer">Aviso informativo: las proyecciones y escenarios a fecha futura son estimaciones estadisticas basadas en datos historicos de referencia. No constituyen asesoria financiera, recomendacion de inversion ni garantia de tasa futura.</p>
     </article>

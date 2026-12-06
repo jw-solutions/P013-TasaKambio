@@ -21,6 +21,10 @@ def _extract_headers_csp(headers_path: Path) -> str:
     return m.group(1).strip()
 
 
+def _strip_frame_ancestors(csp: str) -> str:
+    return re.sub(r";\s*frame-ancestors\s+[^;]+", "", csp).strip().rstrip(";")
+
+
 def _extract_meta_csp(html_path: Path) -> str:
     text = html_path.read_text(encoding="utf-8")
     m = re.search(
@@ -65,7 +69,9 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         self.assertTrue(cfg["ecosystemLinks"]["networkItems"][-1]["current"])
 
     def test_csp_exact_parity_across_headers_and_all_html(self) -> None:
+        headers_text = (ROOT / "_headers").read_text(encoding="utf-8")
         headers_csp = _extract_headers_csp(ROOT / "_headers")
+        base_csp = _strip_frame_ancestors(headers_csp)
         self.assertNotIn("unsafe-inline", headers_csp)
         self.assertIn("https://api.jw-solutions.com", headers_csp)
         self.assertIn("https://ve.dolarapi.com", headers_csp)
@@ -74,17 +80,28 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         self.assertIn("https://region1.google-analytics.com", headers_csp)
         self.assertIn("font-src 'self'", headers_csp)
         self.assertIn("object-src 'none'", headers_csp)
+        self.assertIn("worker-src 'self'", headers_csp)
+        self.assertIn("manifest-src 'self'", headers_csp)
+        self.assertIn("frame-ancestors 'none'", headers_csp)
+
+        # Regla dedicada para /widget.html con frame-ancestors *
+        self.assertRegex(
+            headers_text,
+            r"/widget\.html\s+Content-Security-Policy:\s*[^\n]*frame-ancestors \*",
+            "Falta regla frame-ancestors * exclusiva para /widget.html en _headers",
+        )
+        self.assertIn("! X-Frame-Options", headers_text)
 
         html_files = (
             list(ROOT.glob("*.html"))
             + list((ROOT / "pares").rglob("*.html"))
             + list((ROOT / "posts").rglob("*.html"))
         )
-        self.assertGreaterEqual(len(html_files), 10)
+        self.assertGreaterEqual(len(html_files), 25)
         for html_path in html_files:
             self.assertEqual(
                 _extract_meta_csp(html_path),
-                headers_csp,
+                base_csp,
                 f"Desalineacion de CSP en {html_path}",
             )
 
@@ -118,7 +135,17 @@ class TestRateCentsComplianceV21(unittest.TestCase):
     def test_zero_internal_codes_outside_docs(self) -> None:
         code_re = re.compile(r"\bP0\d{2}\b", re.IGNORECASE)
         scan_files = (
-            [ROOT / "index.html", ROOT / "proyeccion.html", ROOT / "site.config.json", ROOT / "_headers", ROOT / "sitemap.xml", ROOT / "robots.txt"]
+            [
+                ROOT / "index.html",
+                ROOT / "proyeccion.html",
+                ROOT / "widget.html",
+                ROOT / "manifest.webmanifest",
+                ROOT / "sw.js",
+                ROOT / "site.config.json",
+                ROOT / "_headers",
+                ROOT / "sitemap.xml",
+                ROOT / "robots.txt",
+            ]
             + list((ROOT / "src").rglob("*"))
             + list((ROOT / "content").rglob("*"))
             + list((ROOT / "data").rglob("*"))
@@ -137,9 +164,10 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         html_files = (
             list(ROOT.glob("*.html"))
             + list((ROOT / "content" / "templates").glob("*.html"))
+            + list((ROOT / "pares").rglob("*.html"))
             + list((ROOT / "posts").rglob("*.html"))
         )
-        js_files = list((ROOT / "src").rglob("*.js")) + list((ROOT / "scripts").glob("*.js"))
+        js_files = [ROOT / "sw.js"] + list((ROOT / "src").rglob("*.js")) + list((ROOT / "scripts").glob("*.js"))
 
         inline_style_re = re.compile(r'\bstyle\s*=\s*["\']', re.IGNORECASE)
         for path in html_files:
@@ -201,7 +229,17 @@ class TestRateCentsComplianceV21(unittest.TestCase):
             self.assertLess(lang_file.stat().st_size, 86 * 1024, f"Diccionario {lang_file.name} excede 86 KB")
 
         base_disk = (
-            [ROOT / "index.html", ROOT / "proyeccion.html", ROOT / "site.config.json", ROOT / "_headers", ROOT / "sitemap.xml", ROOT / "robots.txt"]
+            [
+                ROOT / "index.html",
+                ROOT / "proyeccion.html",
+                ROOT / "widget.html",
+                ROOT / "manifest.webmanifest",
+                ROOT / "sw.js",
+                ROOT / "site.config.json",
+                ROOT / "_headers",
+                ROOT / "sitemap.xml",
+                ROOT / "robots.txt",
+            ]
             + [p for p in (ROOT / "src").rglob("*") if p.is_file()]
             + [p for p in (ROOT / "assets").rglob("*") if p.is_file()]
             + [p for p in (ROOT / "pares").rglob("*") if p.is_file()]
@@ -293,9 +331,30 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         slugs = [p["slug"] for p in manifest["posts"]]
         self.assertEqual(len(slugs), len(set(slugs)), "Duplicados detectados en posts-manifest.json")
 
-        # 2) Validar existencia de 6 pares prioritarios, sitemap.xml, robots.txt e indexnow.yml
-        for pair_slug in ["usd-a-ves", "eur-a-ves", "cop-a-ves", "clp-a-ves", "pen-a-ves", "ves-a-usd"]:
-            self.assertTrue((ROOT / "pares" / pair_slug / "index.html").exists(), f"Falta par SEO {pair_slug}")
+        # 2) Validar existencia de 20 pares SEO, tabla de equivalencias, FAQPage JSON-LD y 24 URLs en sitemap.xml
+        expected_pairs = [
+            "usd-a-ves", "ves-a-usd", "eur-a-ves", "ves-a-eur",
+            "cop-a-ves", "ves-a-cop", "clp-a-ves", "ves-a-clp",
+            "pen-a-ves", "ves-a-pen", "eur-a-usd", "usd-a-eur",
+            "usd-a-cop", "cop-a-usd", "usd-a-clp", "clp-a-usd",
+            "usd-a-pen", "pen-a-usd", "clp-a-cop", "cop-a-clp",
+        ]
+        ld_re = re.compile(r'<script\s+type="application/ld\+json">(.+?)</script>', re.DOTALL)
+        for pair_slug in expected_pairs:
+            pair_path = ROOT / "pares" / pair_slug / "index.html"
+            self.assertTrue(pair_path.exists(), f"Falta par SEO {pair_slug}")
+            self.assertLess(pair_path.stat().st_size, 20 * 1024, f"Par SEO {pair_slug} excede 20 KB")
+            pair_html = pair_path.read_text(encoding="utf-8")
+            self.assertIn("Directa (", pair_html)
+            self.assertIn("Inversa (", pair_html)
+            for amt_lbl in ["1 ", "5 ", "10 ", "20 ", "50 ", "100 ", "500 ", "1,000 "]:
+                self.assertIn(f"<td>{amt_lbl}", pair_html, f"Falta fila {amt_lbl} en {pair_slug}")
+            m_ld = ld_re.search(pair_html)
+            self.assertIsNotNone(m_ld, f"Falta JSON-LD en {pair_slug}")
+            graph = json.loads(m_ld.group(1)).get("@graph", [])
+            types = {node.get("@type") for node in graph}
+            self.assertTrue({"TechArticle", "BreadcrumbList", "FAQPage"}.issubset(types), f"Falta FAQPage en {pair_slug}")
+
         self.assertTrue((ROOT / "sitemap.xml").exists())
         self.assertTrue((ROOT / "robots.txt").exists())
         self.assertTrue((ROOT / ".github" / "workflows" / "indexnow.yml").exists())
@@ -305,7 +364,9 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         robots_txt = (ROOT / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Sitemap: https://ratecents.jw-solutions.com/sitemap.xml", robots_txt)
         sitemap_xml = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+        self.assertEqual(len(re.findall(r"<loc>", sitemap_xml)), 24, "sitemap.xml debe contener exactamente 24 URLs")
         self.assertIn("https://ratecents.jw-solutions.com/pares/usd-a-ves/", sitemap_xml)
+        self.assertIn("https://ratecents.jw-solutions.com/pares/cop-a-clp/", sitemap_xml)
         self.assertIn("https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/", sitemap_xml)
 
         # 3) Validar 8 hreflang y JSON-LD parseable en todas las vistas publicadas
@@ -315,7 +376,6 @@ class TestRateCentsComplianceV21(unittest.TestCase):
             + list((ROOT / "pares").rglob("*.html"))
             + list((ROOT / "posts").rglob("*.html"))
         )
-        ld_re = re.compile(r'<script\s+type="application/ld\+json">(.+?)</script>', re.DOTALL)
         for view in all_views:
             text = view.read_text(encoding="utf-8")
             for hl in expected_hreflangs:
@@ -410,6 +470,50 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         self.assertIn("tabindex: '0'", svg_js)
         self.assertIn("chart-readout", svg_js)
         self.assertIn("aria-label", svg_js)
+
+    def test_ola5b_widget_and_pwa_manifest_and_sw(self) -> None:
+        # 1) Widget embebible ligero y generador iframe en index.html
+        widget_html_path = ROOT / "widget.html"
+        widget_js_path = ROOT / "src" / "js" / "widget-page.js"
+        self.assertTrue(widget_html_path.exists(), "Falta widget.html")
+        self.assertTrue(widget_js_path.exists(), "Falta src/js/widget-page.js")
+        widget_html = widget_html_path.read_text(encoding="utf-8")
+        self.assertIn('href="https://ratecents.jw-solutions.com/"', widget_html)
+        self.assertIn('href="https://jw-solutions.com/"', widget_html)
+        self.assertIn('rel="noopener"', widget_html)
+        self.assertNotIn("segubot", widget_html.lower())
+
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="widget-gen-panel"', index_html)
+        self.assertIn('id="rc-widget-code"', index_html)
+        self.assertIn('id="rc-copy-widget-btn"', index_html)
+        self.assertIn('rel="manifest" href="./manifest.webmanifest"', index_html)
+
+        proj_html = (ROOT / "proyeccion.html").read_text(encoding="utf-8")
+        self.assertIn('rel="manifest" href="./manifest.webmanifest"', proj_html)
+
+        # 2) manifest.webmanifest valido
+        manifest_path = ROOT / "manifest.webmanifest"
+        self.assertTrue(manifest_path.exists(), "Falta manifest.webmanifest")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest.get("name"), "RateCents")
+        self.assertEqual(manifest.get("short_name"), "RateCents")
+        self.assertEqual(manifest.get("start_url"), "/")
+        self.assertEqual(manifest.get("display"), "standalone")
+        self.assertEqual(manifest.get("background_color"), "#0B0F14")
+        self.assertEqual(manifest.get("theme_color"), "#101820")
+        icon_srcs = {i.get("src") for i in manifest.get("icons", [])}
+        self.assertIn("/assets/brand/apple-touch-icon.png", icon_srcs)
+        self.assertIn("/assets/brand/favicon.svg", icon_srcs)
+
+        # 3) sw.js versionado y Network-Only estricto para APIs externas
+        sw_path = ROOT / "sw.js"
+        self.assertTrue(sw_path.exists(), "Falta sw.js")
+        sw_text = sw_path.read_text(encoding="utf-8")
+        self.assertIn("ratecents-shell-v", sw_text)
+        for host in ["ve.dolarapi.com", "open.er-api.com", "api.jw-solutions.com"]:
+            self.assertIn(host, sw_text, f"sw.js debe excluir explicitamente {host} del cache")
+        self.assertNotIn("segubot", sw_text.lower())
 
     def test_documentary_triad_exists(self) -> None:
         for rel in [

@@ -3,7 +3,7 @@
 **Proyecto:** `P013-TasaKambio` (Calculadora cambiaria enfocada en Venezuela + Proyección referencial `X` + Artículos estáticos del ecosistema `jw-solutions`)  
 **Ruta local:** `D:\IA_Model\TRAE\Proyectos\P013-TasaKambio`  
 **VPS objetivo:** `107.172.159.114` (`MemoryHigh=512M` / `MemoryMax=768M` — convivencia con `segubot.service`, `jw-api.service` y PostgreSQL).  
-**Última actualización:** 2026-12-05 (Cierre técnico Ola 5A — UX 1-toque, Brecha %, Copiar resumen, Semáforo de volatilidad y SVG interactivo)
+**Última actualización:** 2026-12-05 (Cierre total Plan de Optimización Máxima — Ola 5B: 20 corredores SEO + FAQPage, /widget.html y PWA offline)
 
 ---
 
@@ -19,6 +19,7 @@
 | **Fase 4 — Medición, Rendimiento y Hardening VPS** | Verificación de peso estático, caché TTL, accesibilidad WCAG 2.2 AA y presupuesto de RAM/CPU/disco en VPS `107.172.159.114`. | ✅ | Auditoría local y mediciones reales en solo lectura del VPS completadas (2026-11-29). |
 | **Fase 5 — Alineación Guía Maestra v2.1 (Olas 1–4)** | Ola 1: seguridad/CSP/CSS modular (`¢ ·`). Ola 2: header `< 72px`/i18n 7 idiomas/`disclosure.js`. Ola 3: Freemium→Pro (`api-client.js` + `<dialog>`). Ola 4: `build_static_pages.py`, SEO e IndexNow. | ✅ | **100 % completada (2026-12-05):** `scripts/build_static_pages.py` determinista, 6 pares SEO (`pares/*`), 2 guías (`posts/*`), `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, scripts Node legados retirados, 4 presupuestos v2.1 en verde y desplegado en Edge. |
 | **Ola 5A — UX 1-Toque, Brecha %, Copiar Resumen, Semáforo de Volatilidad y SVG Interactivo** | Chips rápidos (`10/20/50/100/500`), botón directo `#rc-copy-summary-btn`, píldora contextual de brecha `BCV` vs. mercado (%), `volatilityLevel` + insignia AAA y nodos SVG enfocables por teclado con panel de lectura exacta + paridad i18n en 7 idiomas. | ✅ | **Completada (2026-12-05):** `20/20` `node --check`, `9/9` `node --test`, `14/14` `unittest`; Portada `147.20 KB`, Idioma máx. `9.14 KB`, Base `239.85 KB`, Total `302.63 KB`; `P001` intacto y `P014-SeguBot` excluido. |
+| **Ola 5B — SEO Programático (20 Corredores + `FAQPage`), `/widget.html` y PWA Offline** | 20 páginas SEO `/pares/*` (`<= 11.43 KB`/pág.) con tabla directa/inversa y `FAQPage` JSON-LD, `sitemap.xml` (`24` URLs), `/widget.html` + generador `<iframe>` en 7 idiomas, `manifest.webmanifest` + `sw.js` (Network-Only para APIs), CSP con `worker-src`/`manifest-src` y `frame-ancestors *` exclusivo en `/widget.html`. | ✅ | **Completada (2026-12-05):** `22/22` `node --check`, `9/9` `node --test`, `15/15` `unittest`; Portada `155.37 KB`, Idioma máx. `9.84 KB`, Base `442.12 KB`, Total `509.23 KB`; desplegado en Edge + IndexNow disparado. |
 
 ---
 
@@ -57,6 +58,11 @@
 
 ## Registro de Avances
 
+- **2026-12-05 (Ola 5B — Cierre Plan de Optimización Máxima):**
+  - Expandido `scripts/build_static_pages.py` a **20 corredores SEO** (`12` directos/inversos + `8` regionales de remesas) con tabla rápida directa/inversa (`1..1000`), bloque FAQ + JSON-LD `FAQPage`/`TechArticle`/`BreadcrumbList` (`<= 11.43 KB`/página) y `sitemap.xml` (`24` URLs).
+  - Creado `/widget.html` + `src/js/widget-page.js` (`0` `innerHTML`, `0` `style=`, atribución `rel="noopener"`) y generador colapsable de `<iframe>` en `index.html` traducido en los 7 idiomas.
+  - Creada PWA nativa (`manifest.webmanifest` + `sw.js` con app shell *Stale-While-Revalidate* y *Network-Only* estricto para `ve.dolarapi.com`, `open.er-api.com` y `api.jw-solutions.com`) + ajuste CSP (`worker-src 'self'; manifest-src 'self'`, `frame-ancestors 'none'` en `/*` y `frame-ancestors *` exclusivo para `/widget.html`).
+  - Suite completa en verde (`22/22` `node --check`, `9/9` `node --test`, `15/15` `unittest`), 4 presupuestos v2.1 en verde (`155.37 KB` portada, `509.23 KB` total), desplegado en Edge e IndexNow ejecutado.
 - **2026-12-05 (Ola 5A):**
   - Implementados chips de montos rápidos (`10`, `20`, `50`, `100`, `500`) en grupo accesible (`role="group"`) y botón directo `#rc-copy-summary-btn` en la tarjeta de resultado de `index.html` usando `copyToClipboard` (`src/js/modal-dialog.js`) con región `aria-live="polite"`.
   - Implementado `computeVeSpread()` en `src/js/rates-service.js` y píldora contextual `#calc-spread-pill` (visible únicamente cuando participa `VES` y oculta con `hidden` en cruces sin `VES`).

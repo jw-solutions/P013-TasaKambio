@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'">
   <meta name="description" content="Tabla de referencia rápida y calculadora bidireccional para convertir Peso chileno (CLP) a Bolívar venezolano (VES) con precisión al centavo y trazabilidad de fuente.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ratecents.jw-solutions.com/pares/clp-a-ves/">
@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="../../src/styles/tokens.css">
   <link rel="stylesheet" href="../../src/styles/base.css">
   <link rel="stylesheet" href="../../src/styles/components.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Convertir CLP a VES — RateCents","description":"Tabla de referencia rápida y calculadora bidireccional para convertir Peso chileno (CLP) a Bolívar venezolano (VES) con precisión al centavo y trazabilidad de fuente.","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"es","url":"https://ratecents.jw-solutions.com/pares/clp-a-ves/","publisher":{"@type":"Organization","name":"RateCents","url":"https://ratecents.jw-solutions.com"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"RateCents","item":"https://ratecents.jw-solutions.com/"},{"@type":"ListItem","position":2,"name":"CLP / VES","item":"https://ratecents.jw-solutions.com/pares/clp-a-ves/"}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Convertir CLP a VES — RateCents","description":"Tabla de referencia rápida y calculadora bidireccional para convertir Peso chileno (CLP) a Bolívar venezolano (VES) con precisión al centavo y trazabilidad de fuente.","datePublished":"2026-11-29","dateModified":"2026-11-29","inLanguage":"es","url":"https://ratecents.jw-solutions.com/pares/clp-a-ves/","publisher":{"@type":"Organization","name":"RateCents","url":"https://ratecents.jw-solutions.com"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"RateCents","item":"https://ratecents.jw-solutions.com/"},{"@type":"ListItem","position":2,"name":"CLP / VES","item":"https://ratecents.jw-solutions.com/pares/clp-a-ves/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"¿Cuánto equivale 1 CLP en VES?","acceptedAnswer":{"@type":"Answer","text":"Como punto de partida estático, 1 CLP equivale aproximadamente a 0.0571 VES (inversa: 1 VES = 17.5229 CLP). Abre la calculadora interactiva para obtener la cotización actualizada en tiempo real."}},{"@type":"Question","name":"¿Cómo se actualiza la tasa de cambio de CLP a VES en RateCents?","acceptedAnswer":{"@type":"Answer","text":"En pares con bolívar venezolano (VES), RateCents permite elegir entre referencia oficial BCV, referencia de mercado/intermediación (P2P) o promedio referencial directamente en la calculadora en vivo."}},{"@type":"Question","name":"¿Puedo convertir montos rápidos y compartir el resumen de CLP a VES?","acceptedAnswer":{"@type":"Answer","text":"Sí. En la calculadora principal dispones de botones de 1 toque (10, 20, 50, 100 y 500), inversión instantánea CLP ↔ VES y copia limpia del resumen al portapapeles."}},{"@type":"Question","name":"¿Estas equivalencias de CLP a VES constituyen asesoría financiera?","acceptedAnswer":{"@type":"Answer","text":"No. Todas las tablas y conversiones son estrictamente informativas y referenciales; no constituyen asesoría financiera ni garantía de tasa de liquidación bancaria o cambiaria."}}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main-content" data-i18n="skip.main">Saltar al contenido principal</a>
@@ -80,26 +80,52 @@
         <a class="btn btn--primary" href="../../index.html?from=CLP&amp;to=VES">Abrir en calculadora en vivo</a>
       </header>
 
-      <p class="summary-body">Tasa base de referencia estática: <strong>1 CLP = 0.0571 VES</strong>. Para consultar tasas actualizadas en vivo o proyectar escenarios a fecha futura X, abre el par directamente en la calculadora interactiva.</p>
+      <p class="summary-body">Tasa base de referencia estática: <strong>1 CLP = 0.0571 VES</strong> (inversa: <strong>1 VES = 17.5229 CLP</strong>). Los valores de esta tabla son referenciales; abre la calculadora interactiva para actualizar la tasa en tiempo real o proyectar escenarios a fecha futura X.</p>
 
       <div class="table-wrap">
         <table class="data-table">
           <thead>
             <tr>
-              <th scope="col">Monto en CLP</th>
-              <th scope="col">Referencia estimada en VES</th>
+              <th scope="col">Directa (CLP)</th>
+              <th scope="col">Equivalente (VES)</th>
+              <th scope="col">Inversa (VES)</th>
+              <th scope="col">Equivalente (CLP)</th>
             </tr>
           </thead>
           <tbody>
-              <tr><td>1 CLP</td><td>0.06 VES</td></tr>
-              <tr><td>10 CLP</td><td>0.57 VES</td></tr>
-              <tr><td>50 CLP</td><td>2.85 VES</td></tr>
-              <tr><td>100 CLP</td><td>5.71 VES</td></tr>
-              <tr><td>500 CLP</td><td>28.53 VES</td></tr>
-              <tr><td>1,000 CLP</td><td>57.07 VES</td></tr>
+              <tr><td>1 CLP</td><td>0.06 VES</td><td>1 VES</td><td>17.52 CLP</td></tr>
+              <tr><td>5 CLP</td><td>0.29 VES</td><td>5 VES</td><td>87.61 CLP</td></tr>
+              <tr><td>10 CLP</td><td>0.57 VES</td><td>10 VES</td><td>175.23 CLP</td></tr>
+              <tr><td>20 CLP</td><td>1.14 VES</td><td>20 VES</td><td>350.46 CLP</td></tr>
+              <tr><td>50 CLP</td><td>2.85 VES</td><td>50 VES</td><td>876.15 CLP</td></tr>
+              <tr><td>100 CLP</td><td>5.71 VES</td><td>100 VES</td><td>1,752.29 CLP</td></tr>
+              <tr><td>500 CLP</td><td>28.53 VES</td><td>500 VES</td><td>8,761.47 CLP</td></tr>
+              <tr><td>1,000 CLP</td><td>57.07 VES</td><td>1,000 VES</td><td>17,522.94 CLP</td></tr>
           </tbody>
         </table>
       </div>
+
+      <section class="faq-section" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" class="section-title">Preguntas frecuentes sobre CLP a VES</h2>
+        <div class="faq-list">
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Cuánto equivale 1 CLP en VES?</summary>
+          <p class="faq-item__a">Como punto de partida estático, 1 CLP equivale aproximadamente a 0.0571 VES (inversa: 1 VES = 17.5229 CLP). Abre la calculadora interactiva para obtener la cotización actualizada en tiempo real.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Cómo se actualiza la tasa de cambio de CLP a VES en RateCents?</summary>
+          <p class="faq-item__a">En pares con bolívar venezolano (VES), RateCents permite elegir entre referencia oficial BCV, referencia de mercado/intermediación (P2P) o promedio referencial directamente en la calculadora en vivo.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Puedo convertir montos rápidos y compartir el resumen de CLP a VES?</summary>
+          <p class="faq-item__a">Sí. En la calculadora principal dispones de botones de 1 toque (10, 20, 50, 100 y 500), inversión instantánea CLP ↔ VES y copia limpia del resumen al portapapeles.</p>
+        </details>
+        <details class="faq-item">
+          <summary class="faq-item__q">¿Estas equivalencias de CLP a VES constituyen asesoría financiera?</summary>
+          <p class="faq-item__a">No. Todas las tablas y conversiones son estrictamente informativas y referenciales; no constituyen asesoría financiera ni garantía de tasa de liquidación bancaria o cambiaria.</p>
+        </details>
+        </div>
+      </section>
 
       <p class="disclaimer-box" role="note" data-i18n="proj.disclaimer">Aviso informativo: las proyecciones y escenarios a fecha futura son estimaciones estadisticas basadas en datos historicos de referencia. No constituyen asesoria financiera, recomendacion de inversion ni garantia de tasa futura.</p>
     </article>

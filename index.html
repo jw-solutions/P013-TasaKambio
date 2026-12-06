@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.jw-solutions.com https://ve.dolarapi.com https://open.er-api.com https://www.google-analytics.com https://region1.google-analytics.com https://*.googletagmanager.com; style-src 'self'; script-src 'self' https://www.googletagmanager.com; img-src 'self' data: https://www.google-analytics.com https://www.googletagmanager.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self'; manifest-src 'self'">
+  <meta name="theme-color" content="#101820">
+  <link rel="manifest" href="./manifest.webmanifest">
   <meta name="description" content="RateCents: calculadora cambiaria bidireccional enfocada en Venezuela (VES, USD, EUR, COP, CLP, PEN) con vista resumida de historial y proyeccion referencial.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ratecents.jw-solutions.com/">
@@ -205,6 +207,41 @@
               <button type="button" class="btn btn--primary" data-open-pro-dialog data-pass-preset="30d" data-i18n="plans.ctaTrial">Probar 7 días o elegir pase</button>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="widget-gen-heading">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" data-i18n="widgetGen.eyebrow">Integración para sitios y blogs</p>
+          <h2 id="widget-gen-heading" class="section-title" data-i18n="widgetGen.heading">Generador de Widget embebible (iframe)</h2>
+        </div>
+        <button type="button" class="disclosure-btn" data-disclosure-target="widget-gen-panel" aria-expanded="false" aria-controls="widget-gen-panel" data-i18n="widgetGen.toggle">Mostrar u ocultar código embebible</button>
+      </div>
+
+      <div id="widget-gen-panel" class="disclosure-body" hidden>
+        <p class="summary-body" data-i18n="widgetGen.lead">Incrusta el conversor ligero de RateCents en tu sitio web o blog sin afectar el rendimiento.</p>
+        <div class="widget-gen-controls">
+          <div class="field">
+            <label class="field__label" for="wg-from" data-i18n="widgetGen.fromLabel">Moneda origen</label>
+            <select id="wg-from" class="field__control"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="wg-to" data-i18n="widgetGen.toLabel">Moneda destino</label>
+            <select id="wg-to" class="field__control"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="wg-amount" data-i18n="widgetGen.amountLabel">Monto inicial</label>
+            <input id="wg-amount" class="field__control" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100">
+          </div>
+        </div>
+        <label class="field__label" for="rc-widget-code" data-i18n="widgetGen.codeLabel">Código HTML listo para pegar</label>
+        <textarea id="rc-widget-code" class="widget-code-box" readonly aria-label="Código HTML del widget embebible" data-i18n-aria="widgetGen.codeLabel"></textarea>
+        <div class="widget-gen-actions">
+          <button id="rc-copy-widget-btn" type="button" class="btn btn--primary" data-i18n="widgetGen.copyBtn">Copiar código iframe</button>
+          <a class="btn btn--secondary" href="./widget.html" target="_blank" rel="noopener" data-i18n="widgetGen.previewBtn">Abrir vista previa</a>
+          <span id="rc-widget-copy-status" class="copy-status" role="status" aria-live="polite"></span>
         </div>
       </div>
     </section>

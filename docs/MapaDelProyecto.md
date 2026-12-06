@@ -1,6 +1,6 @@
 # Mapa del Proyecto — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 5A — UX 1-toque, Brecha %, Semáforo de volatilidad y SVG interactivo)  
+**Última actualización:** 2026-12-05 (Ola 5B — 20 corredores SEO + FAQPage, /widget.html y PWA offline)  
 **Regla de gobierno:** Consultar este mapa antes de crear, mover, modificar o eliminar cualquier archivo para evaluar su radio de impacto.
 
 ---
@@ -14,8 +14,12 @@
 | `CLAUDE.md` | Gobierno / Espejo | Fuente de verdad técnica local del proyecto (espejo de `TRAE.md`). | `docs/*`, `site.config.json` | Sesiones Claude Code / Antigravity |
 | `TRAE.md` | Gobierno / Espejo | Fuente de verdad técnica local del proyecto (espejo de `CLAUDE.md`). | `docs/*`, `site.config.json` | Sesiones TRAE / Antigravity |
 | `site.config.json` | Configuración | Configuración maestra desacoplada (marca, dominio, mercados, caché TTL, proyección, exclusiones y enlaces de red). | — | `src/config/site-config.js`, `scripts/build-posts.js`, `tests/*` |
-| `index.html` | UI / Frontend | Pantalla principal MVP: calculadora bidireccional multi-país, chips 1-toque (`10/20/50/100/500`), copiar resumen, píldora de brecha `VES` (%), tasas VE, resumen de tendencia y footer de red. | `src/styles/*`, `src/js/app.js` | Usuarios finales, `tests/test_mvp_compliance.py` |
-| `proyeccion.html` | UI / Frontend | Vista dedicada de Historial y Proyección a Fecha Futura `X` con semáforo de volatilidad AAA, gráfico SVG interactivo, 3 escenarios, narrativa separada y disclaimer. | `src/styles/*`, `src/js/projection-page.js` | Usuarios finales, `tests/test_mvp_compliance.py` |
+| `index.html` | UI / Frontend | Pantalla principal MVP: calculadora bidireccional multi-país, chips 1-toque (`10/20/50/100/500`), copiar resumen, píldora de brecha `VES` (%), generador `<iframe>` colapsable, PWA manifest y footer de red. | `src/styles/*`, `src/js/app.js`, `manifest.webmanifest` | Usuarios finales, `tests/test_mvp_compliance.py` |
+| `proyeccion.html` | UI / Frontend | Vista dedicada de Historial y Proyección a Fecha Futura `X` con semáforo de volatilidad AAA, gráfico SVG interactivo, PWA manifest, 3 escenarios y disclaimer. | `src/styles/*`, `src/js/projection-page.js`, `manifest.webmanifest` | Usuarios finales, `tests/test_mvp_compliance.py` |
+| `widget.html` | UI / Embed | Conversor bidireccional compacto embebible vía `<iframe>` (`?from=&to=&amount=`), `frame-ancestors *` en `_headers`, atribución `rel="noopener"` y `0` estilos inline. | `src/styles/*`, `src/js/widget-page.js` | Sitios/blogs externos, `tests/test_mvp_compliance.py` |
+| `src/js/widget-page.js` | UI / Controlador | Controlador ligero de `widget.html` con sanitización `cleanInput`, `RatesService` y `calculator-engine.js`. | `site-config.js`, `rates-service.js`, `calculator-engine.js`, `dom-safe.js` | `widget.html` |
+| `manifest.webmanifest` | PWA / Metadatos | Manifiesto Web App instalable (`standalone`, `#0B0F14` / `#101820`, iconos `apple-touch-icon.png` y `favicon.svg`). | `assets/brand/*` | `index.html`, `proyeccion.html`, instalación PWA |
+| `sw.js` | PWA / Offline | Service Worker nativo sin librerías: app shell *Stale-While-Revalidate* (`ratecents-shell-v1`) y *Network-Only* estricto para `ve.dolarapi.com`, `open.er-api.com` y `api.jw-solutions.com`. | — | `src/js/app.js`, `src/js/projection-page.js`, operación offline |
 | `src/styles/tokens.css` | UI / Estilos | Tokens cromáticos oficiales RateCents v2.0 (`¢ ·` oscuro/esmeralda/plata + `[data-theme="light"]`, WCAG 2.2 AAA). | — | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/styles/base.css` | UI / Estilos | Reset accesible, `[hidden] { display: none !important; }`, `.nav-user-badge:empty`, `:focus-visible` y `tabular-nums`. | `tokens.css` | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/styles/components.css` | UI / Estilos | Componentes de calculadora, tarjetas, tablas, gráficos SVG, modales `<dialog>` y footer `+ jw-solutions` (`1×4`). | `tokens.css`, `base.css` | `index.html`, `proyeccion.html`, `post.template.html` |
@@ -46,7 +50,7 @@
 | `posts/estandarizar-codigo-dax-sql-python-equipos/index.html` | Contenido / Salida | HTML estático compilado con `canonical`, CSP estricta y 0 estilos inline. | `post.template.html`, `scripts/build-posts.js` | Usuarios finales, `tests/test_mvp_compliance.py` |
 | `content/templates/post.template.html` | Contenido / Plantilla | Plantilla HTML estática para artículos con `canonical`, OpenGraph, CSP estricta y 0 `style` inline. | `src/styles/main.css` | `scripts/build-posts.js`, `tests/engines.test.mjs` |
 | `scripts/build_static_pages.py` | Automatización / Build | Generador estático determinista único en Python estándar: compila `pares/*/index.html`, `posts/*/index.html`, `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD y CSP 1:1 desde `_headers`. | `site.config.json`, `_headers`, `content/posts/*.json` | `pares/*`, `posts/*`, `sitemap.xml`, `robots.txt`, `content/posts-manifest.json` |
-| `pares/<slug>/index.html` | SEO / Páginas Par | 6 páginas estáticas SEO (`usd-a-ves`, `eur-a-ves`, `cop-a-ves`, `clp-a-ves`, `pen-a-ves`, `ves-a-usd`) con tabla de referencia, CTA `?from=&to=`, 8 `hreflang` y JSON-LD. | `scripts/build_static_pages.py`, `src/js/post-page.js` | Usuarios finales, SEO orgánico |
+| `pares/<slug>/index.html` | SEO / Páginas Par | 20 páginas estáticas SEO (`12` directos/inversos + `8` regionales de remesas) con tabla rápida directa/inversa (`1..1000`), bloque FAQ + JSON-LD `FAQPage`/`TechArticle`/`BreadcrumbList`, CTA `?from=&to=` y 8 `hreflang`. | `scripts/build_static_pages.py`, `src/js/post-page.js` | Usuarios finales, SEO orgánico, `sitemap.xml` (`24` URLs) |
 | `sitemap.xml` / `robots.txt` | SEO / Rastreo | Mapa de sitio determinista y directivas de rastreo para `https://ratecents.jw-solutions.com`. | `scripts/build_static_pages.py` | Buscadores e IndexNow |
 | `.github/workflows/indexnow.yml` | CI / SEO | Notificación automática a IndexNow en cada `push` a `main` usando `secrets.INDEXNOW_KEY`. | `sitemap.xml` | Indexación automática mundial |
 | `tests/engines.test.mjs` | Pruebas / Node | Pruebas unitarias nativas (`node --test`) para config, caché, calculadora, proyección, narrativa y manifiesto. | `src/*`, `scripts/*`, `site.config.json` | Validación CI / local |

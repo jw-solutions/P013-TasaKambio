@@ -143,5 +143,17 @@
   "chart.historyPoint": "{date} · Riferimento osservato: {rate} VES",
   "chart.projPoint": "{date} (+{days}g) · Prudente: {conservative} | Base: {base} | Ottimista: {optimistic} VES",
   "chart.pointAriaHistory": "Dato storico {date}: {rate} VES",
-  "chart.pointAriaProj": "Proiezione {date} (+{days} giorni): Prudente {conservative}, Base {base}, Ottimista {optimistic} VES"
+  "chart.pointAriaProj": "Proiezione {date} (+{days} giorni): Prudente {conservative}, Base {base}, Ottimista {optimistic} VES",
+  "widgetGen.eyebrow": "Integrazione per siti e blog",
+  "widgetGen.heading": "Generatore di Widget incorporabile (iframe)",
+  "widgetGen.toggle": "Mostra o nascondi codice incorporabile",
+  "widgetGen.lead": "Incorpora il convertitore leggero RateCents sul tuo sito web o blog senza rallentare le prestazioni.",
+  "widgetGen.fromLabel": "Valuta di origine",
+  "widgetGen.toLabel": "Valuta di destinazione",
+  "widgetGen.amountLabel": "Importo iniziale",
+  "widgetGen.codeLabel": "Codice HTML pronto da incollare",
+  "widgetGen.copyBtn": "Copia codice iframe",
+  "widgetGen.previewBtn": "Apri anteprima",
+  "widgetGen.copyOk": "Codice iframe copiato negli appunti.",
+  "widgetGen.copyFail": "Impossibile copiare il codice automaticamente."
 }

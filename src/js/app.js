@@ -56,6 +56,12 @@ async function initHome() {
   const summaryMetrics = document.getElementById('home-trend-metrics');
   const summaryDisclaimer = document.getElementById('home-projection-disclaimer');
   const footerRoot = document.getElementById('network-footer');
+  const wgFrom = document.getElementById('wg-from');
+  const wgTo = document.getElementById('wg-to');
+  const wgAmount = document.getElementById('wg-amount');
+  const wgCode = document.getElementById('rc-widget-code');
+  const wgCopyBtn = document.getElementById('rc-copy-widget-btn');
+  const wgCopyStatus = document.getElementById('rc-widget-copy-status');
 
   const cfg = await loadBrowserSiteConfig('./site.config.json');
   const currencies = getActiveCurrencies(cfg);
@@ -69,6 +75,14 @@ async function initHome() {
     optTo.value = cur.code;
     fromSelect.append(optFrom);
     toSelect.append(optTo);
+    if (wgFrom && wgTo) {
+      const wFrom = el('option', '', `${cur.code} — ${cur.name}`);
+      wFrom.value = cur.code;
+      const wTo = el('option', '', `${cur.code} — ${cur.name}`);
+      wTo.value = cur.code;
+      wgFrom.append(wFrom);
+      wgTo.append(wTo);
+    }
   }
   const validCodes = new Set(currencies.map((c) => c.code));
   const queryParams = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
@@ -76,6 +90,30 @@ async function initHome() {
   const qTo = queryParams?.get('to')?.toUpperCase();
   fromSelect.value = qFrom && validCodes.has(qFrom) ? qFrom : (cfg.markets.defaultFrom || 'USD');
   toSelect.value = qTo && validCodes.has(qTo) ? qTo : (cfg.markets.defaultTo || 'VES');
+
+  function updateWidgetSnippet() {
+    if (!wgFrom || !wgTo || !wgAmount || !wgCode) return;
+    const safeAmt = parseAmount(cleanInput(wgAmount.value, { rejectOverflow: true }) || '');
+    const amtParam = safeAmt !== null && safeAmt > 0 ? String(safeAmt) : '100';
+    const baseOrigin = cfg.brand.canonicalBaseUrl.replace(/\/$/, '');
+    const srcUrl = `${baseOrigin}/widget.html?from=${encodeURIComponent(wgFrom.value)}&to=${encodeURIComponent(wgTo.value)}&amount=${encodeURIComponent(amtParam)}`;
+    wgCode.value = `<iframe src="${srcUrl}" title="RateCents" width="100%" height="360" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>`;
+  }
+
+  if (wgFrom && wgTo && wgAmount) {
+    wgFrom.value = fromSelect.value;
+    wgTo.value = toSelect.value;
+    updateWidgetSnippet();
+    wgFrom.addEventListener('change', updateWidgetSnippet);
+    wgTo.addEventListener('change', updateWidgetSnippet);
+    wgAmount.addEventListener('input', updateWidgetSnippet);
+  }
+
+  if (wgCopyBtn && wgCode) {
+    wgCopyBtn.addEventListener('click', async () => {
+      await copyToClipboard(wgCode.value, wgCopyStatus, t('widgetGen.copyOk'), t('widgetGen.copyFail'));
+    });
+  }
 
   for (const ref of cfg.markets.veReferences) {
     if (ref.currency !== 'USD') continue;
@@ -313,3 +351,14 @@ initHome().catch((err) => {
 });
 
 initGa4Consent();
+
+if (
+  typeof navigator !== 'undefined' &&
+  'serviceWorker' in navigator &&
+  typeof location !== 'undefined' &&
+  (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
