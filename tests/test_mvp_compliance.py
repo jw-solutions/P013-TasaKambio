@@ -8,6 +8,7 @@ import re
 import subprocess
 import sys
 import unittest
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -145,6 +146,8 @@ class TestRateCentsComplianceV21(unittest.TestCase):
                 ROOT / "_headers",
                 ROOT / "sitemap.xml",
                 ROOT / "robots.txt",
+                ROOT / "feed.xml",
+                ROOT / "feed.json",
             ]
             + list((ROOT / "src").rglob("*"))
             + list((ROOT / "content").rglob("*"))
@@ -204,6 +207,7 @@ class TestRateCentsComplianceV21(unittest.TestCase):
             ROOT / "src" / "js" / "ui-shell.js",
             ROOT / "src" / "js" / "disclosure.js",
             ROOT / "src" / "js" / "i18n.js",
+            ROOT / "src" / "js" / "locale-context.js",
             ROOT / "src" / "js" / "api-client.js",
             ROOT / "src" / "js" / "modal-dialog.js",
             ROOT / "src" / "js" / "pro-funnel.js",
@@ -239,6 +243,8 @@ class TestRateCentsComplianceV21(unittest.TestCase):
                 ROOT / "_headers",
                 ROOT / "sitemap.xml",
                 ROOT / "robots.txt",
+                ROOT / "feed.xml",
+                ROOT / "feed.json",
             ]
             + [p for p in (ROOT / "src").rglob("*") if p.is_file()]
             + [p for p in (ROOT / "assets").rglob("*") if p.is_file()]
@@ -498,7 +504,7 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         self.assertEqual(manifest.get("name"), "RateCents")
         self.assertEqual(manifest.get("short_name"), "RateCents")
-        self.assertEqual(manifest.get("start_url"), "/")
+        self.assertEqual(manifest.get("start_url"), "/?mode=compact")
         self.assertEqual(manifest.get("display"), "standalone")
         self.assertEqual(manifest.get("background_color"), "#0B0F14")
         self.assertEqual(manifest.get("theme_color"), "#101820")
@@ -514,6 +520,56 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         for host in ["ve.dolarapi.com", "open.er-api.com", "api.jw-solutions.com"]:
             self.assertIn(host, sw_text, f"sw.js debe excluir explicitamente {host} del cache")
         self.assertNotIn("segubot", sw_text.lower())
+
+    def test_ola6_checkout_locale_ve_strip_feeds_syndicate_and_compact_pwa(self) -> None:
+        api_js = (ROOT / "src" / "js" / "api-client.js").read_text(encoding="utf-8")
+        self.assertNotIn("/v1/session/entitlement", api_js)
+        self.assertNotIn("/v1/billing/passes/checkout", api_js)
+        for route in ["/api/payments/channels", "/api/auth/register", "/api/auth/login", "/api/csrf", "/api/me", "/api/subscriptions/trial", "/api/payments/orders"]:
+            self.assertIn(route, api_js, f"Falta ruta real {route} en api-client.js")
+        self.assertNotIn("pago_movil", api_js.lower())
+        self.assertNotIn("binance_pay", api_js.lower())
+
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="ve-rates-strip"', index_html)
+        self.assertIn("$12.00 USD", index_html)
+        self.assertIn("$30.00 USD", index_html)
+        self.assertIn("$99.00 USD", index_html)
+        self.assertIn('data-pay-channel="binance_p2p"', index_html)
+        self.assertIn('data-pay-channel="paypal_checkout"', index_html)
+        self.assertIn('id="rc-install-app-btn"', index_html)
+        self.assertIn('<dialog id="rc-install-dialog"', index_html)
+        self.assertIn('id="rc-compact-bar"', index_html)
+        self.assertIn('type="application/rss+xml"', index_html)
+        self.assertNotIn("segubot", index_html.lower())
+
+        # Feeds RSS 2.0 y JSON Feed 1.1 validos
+        feed_xml_path = ROOT / "feed.xml"
+        feed_json_path = ROOT / "feed.json"
+        self.assertTrue(feed_xml_path.exists(), "Falta feed.xml")
+        self.assertTrue(feed_json_path.exists(), "Falta feed.json")
+        rss_root = ET.fromstring(feed_xml_path.read_text(encoding="utf-8"))
+        self.assertEqual(rss_root.tag, "rss")
+        self.assertGreaterEqual(len(rss_root.findall("./channel/item")), 2)
+
+        jf = json.loads(feed_json_path.read_text(encoding="utf-8"))
+        self.assertEqual(jf.get("version"), "https://jsonfeed.org/version/1.1")
+        self.assertGreaterEqual(len(jf.get("items", [])), 2)
+        self.assertNotIn("segubot", json.dumps(jf).lower())
+
+        # Posts con barra de retorno y relacionados
+        for post_html_path in (ROOT / "posts").rglob("index.html"):
+            ptxt = post_html_path.read_text(encoding="utf-8")
+            self.assertIn("Volver a la calculadora RateCents", ptxt)
+            self.assertIn("Más guías y análisis publicados", ptxt)
+            self.assertIn('type="application/rss+xml"', ptxt)
+
+        # Workflow de sindicacion opcional
+        wf_path = ROOT / ".github" / "workflows" / "syndicate-posts.yml"
+        self.assertTrue(wf_path.exists(), "Falta .github/workflows/syndicate-posts.yml")
+        wf_txt = wf_path.read_text(encoding="utf-8")
+        for secret_name in ["DEVTO_API_KEY", "HASHNODE_TOKEN", "TELEGRAM_BOT_TOKEN"]:
+            self.assertIn(secret_name, wf_txt)
 
     def test_documentary_triad_exists(self) -> None:
         for rel in [

@@ -1,6 +1,6 @@
 # Mapa del Proyecto — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 5B — 20 corredores SEO + FAQPage, /widget.html y PWA offline)  
+**Última actualización:** 2026-12-05 (Ola 6 — Checkout real `/api/*`, `locale-context.js`, franja VE 1 fila, `feed.xml`/`feed.json`, `syndicate-posts.yml` y modo compacto PWA)  
 **Regla de gobierno:** Consultar este mapa antes de crear, mover, modificar o eliminar cualquier archivo para evaluar su radio de impacto.
 
 ---
@@ -24,7 +24,8 @@
 | `src/styles/base.css` | UI / Estilos | Reset accesible, `[hidden] { display: none !important; }`, `.nav-user-badge:empty`, `:focus-visible` y `tabular-nums`. | `tokens.css` | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/styles/components.css` | UI / Estilos | Componentes de calculadora, tarjetas, tablas, gráficos SVG, modales `<dialog>` y footer `+ jw-solutions` (`1×4`). | `tokens.css`, `base.css` | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/js/dom-safe.js` | Seguridad / Core | Helpers centralizados (`el`, `svgEl`, `clearNode`, `cleanInput` con guarda UTF-8 `<= 16 KB`, `loadStoredSet`, `saveStoredSet`). | — | `app.js`, `projection-page.js`, `network-footer.js`, `calculator-engine.js` |
-| `src/js/i18n.js` | UI / i18n | Motor i18n en 7 idiomas sin recarga (`es` embebido + 6 JSON *lazy* en `data/i18n/*.json`), `resolveLang` y evento `rc:lang`. | `data/i18n/*.json` | `app.js`, `projection-page.js`, `post-page.js`, `network-footer.js` |
+| `src/js/i18n.js` | UI / i18n | Motor i18n en 7 idiomas sin recarga (`es` embebido + 6 JSON *lazy* en `data/i18n/*.json`, `207` claves), `resolveLang` y evento `rc:lang`. | `data/i18n/*.json` | `app.js`, `projection-page.js`, `post-page.js`, `network-footer.js` |
+| `src/js/locale-context.js` | UI / Regional | Adaptación geo/locale 100 % cliente sin PII (prioridad URL > `rc_user_pair_v1` > idioma/`Intl` timeZone) y visibilidad dinámica de `#ve-rates-section`. | `dom-safe.js` | `app.js`, `projection-page.js`, `tests/engines.test.mjs` |
 | `src/js/ui-shell.js` | UI / Navegación | Controlador de barra móvil compacta (`< 72px`), cajón `#rc-mobile-nav[hidden]` (Escape + foco) y tema oscuro/claro. | — | `app.js`, `projection-page.js`, `post-page.js` |
 | `src/js/disclosure.js` | UI / Accesibilidad | Divulgación progresiva (`[data-disclosure-target]`, `aria-expanded="false"` + `hidden`, auto-apertura por `#hash`). | — | `app.js`, `projection-page.js` |
 | `src/js/post-page.js` | UI / Guías | Orquestador ligero para páginas estáticas `posts/*/index.html` (header móvil, i18n 7 idiomas, badge de sesión y footer `+ jw-solutions`). | `site-config.js`, `ui-shell.js`, `i18n.js`, `api-client.js`, `network-footer.js` | `posts/*/index.html` |
@@ -52,7 +53,9 @@
 | `scripts/build_static_pages.py` | Automatización / Build | Generador estático determinista único en Python estándar: compila `pares/*/index.html`, `posts/*/index.html`, `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD y CSP 1:1 desde `_headers`. | `site.config.json`, `_headers`, `content/posts/*.json` | `pares/*`, `posts/*`, `sitemap.xml`, `robots.txt`, `content/posts-manifest.json` |
 | `pares/<slug>/index.html` | SEO / Páginas Par | 20 páginas estáticas SEO (`12` directos/inversos + `8` regionales de remesas) con tabla rápida directa/inversa (`1..1000`), bloque FAQ + JSON-LD `FAQPage`/`TechArticle`/`BreadcrumbList`, CTA `?from=&to=` y 8 `hreflang`. | `scripts/build_static_pages.py`, `src/js/post-page.js` | Usuarios finales, SEO orgánico, `sitemap.xml` (`24` URLs) |
 | `sitemap.xml` / `robots.txt` | SEO / Rastreo | Mapa de sitio determinista y directivas de rastreo para `https://ratecents.jw-solutions.com`. | `scripts/build_static_pages.py` | Buscadores e IndexNow |
+| `feed.xml` / `feed.json` | SEO / Sindicación | Feeds públicos RSS 2.0 y JSON Feed 1.1 con artículos y corredores principales generados por `scripts/build_static_pages.py`. | `scripts/build_static_pages.py` | Lectores RSS, `.github/workflows/syndicate-posts.yml` |
 | `.github/workflows/indexnow.yml` | CI / SEO | Notificación automática a IndexNow en cada `push` a `main` usando `secrets.INDEXNOW_KEY`. | `sitemap.xml` | Indexación automática mundial |
+| `.github/workflows/syndicate-posts.yml` | CI / Difusión | Sindicación automática opcional en `push` a `posts/**`/`feed.json` hacia Dev.to (`canonical_url`), Hashnode y Telegram (condicionada a secretos). | `feed.json` | Difusión editorial automatizada |
 | `tests/engines.test.mjs` | Pruebas / Node | Pruebas unitarias nativas (`node --test`) para config, caché, calculadora, proyección, narrativa y manifiesto. | `src/*`, `scripts/*`, `site.config.json` | Validación CI / local |
 | `tests/test_mvp_compliance.py` | Pruebas / Python | Validación de seguridad (`0 innerHTML`, `0 style` inline, CSP), aislamiento (`P014-SeguBot`) y tríada documental. | Todo el proyecto | Validación CI / local |
 | `docs/PlanDeTrabajo.md` | Documentación / Tríada | Hoja de ruta macro y fases del proyecto. | — | Gobierno del proyecto |

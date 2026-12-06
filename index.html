@@ -17,6 +17,8 @@
   <link rel="alternate" hreflang="fr" href="https://ratecents.jw-solutions.com/?lang=fr">
   <link rel="alternate" hreflang="de" href="https://ratecents.jw-solutions.com/?lang=de">
   <link rel="alternate" hreflang="it" href="https://ratecents.jw-solutions.com/?lang=it">
+  <link rel="alternate" type="application/rss+xml" title="RateCents RSS" href="./feed.xml">
+  <link rel="alternate" type="application/feed+json" title="RateCents JSON Feed" href="./feed.json">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ratecents.jw-solutions.com/">
   <meta property="og:title" content="RateCents — Calculadora Cambiaria Venezuela y LATAM/Europa">
@@ -52,6 +54,8 @@
 
       <div class="header-controls">
         <span class="nav-user-badge" aria-live="polite"></span>
+        <button id="rc-install-app-btn" type="button" class="btn btn--secondary btn--compact header-action-btn" data-i18n="pwa.installBtn">Instalar App</button>
+        <button id="rc-compact-toggle-btn" type="button" class="icon-btn compact-toggle-btn" aria-pressed="false" aria-label="Alternar modo compacto móvil" data-i18n-aria="compact.toggleAria">▣</button>
         <select id="rc-ui-lang" class="rc-lang-select" aria-label="Seleccionar idioma" data-i18n-aria="nav.langLabel">
           <option value="es">Español</option>
           <option value="en">English</option>
@@ -116,7 +120,7 @@
           <select id="calc-to" class="field__control"></select>
         </div>
 
-        <div class="field">
+        <div id="ve-ref-field" class="field">
           <label class="field__label" for="calc-ve-ref" data-i18n="calc.veRefLabel">Referencia Venezuela (VES)</label>
           <select id="calc-ve-ref" class="field__control"></select>
         </div>
@@ -131,20 +135,20 @@
         <p id="calc-result-rate" class="result-box__rate" data-i18n="calc.loadingRate">Cargando tasa aplicada...</p>
         <p id="calc-result-updated" class="result-box__meta" data-i18n="calc.waitingTimestamp">Esperando marca de tiempo...</p>
         <div class="result-box__actions">
-          <button id="rc-copy-summary-btn" type="button" class="btn btn--secondary btn--compact" data-i18n="calc.copySummaryBtn">Copiar resumen</button>
+          <button id="rc-copy-summary-btn" type="button" class="btn btn--secondary btn--compact share-summary-btn" data-i18n="calc.shareOrCopyBtn">Compartir / Copiar resumen</button>
           <span id="calc-copy-status" class="copy-status" role="status" aria-live="polite"></span>
         </div>
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="ve-refs-heading">
-      <div class="panel-head">
+    <section id="ve-rates-section" class="panel panel--ve-strip" aria-labelledby="ve-refs-heading">
+      <div class="panel-head panel-head--tight">
         <div>
           <p class="eyebrow" data-i18n="veRefs.eyebrow">Referencias activas Venezuela</p>
           <h2 id="ve-refs-heading" class="section-title" data-i18n="veRefs.heading">Tasas de referencia configuradas</h2>
         </div>
       </div>
-      <div id="ve-rates-grid" class="rates-grid" aria-live="polite"></div>
+      <div id="ve-rates-strip" class="ve-rates-strip" aria-live="polite"></div>
     </section>
 
     <section class="panel" aria-labelledby="trend-summary-heading">
@@ -202,6 +206,17 @@
                 <li data-i18n="plans.proFeat2">Historial extendido (> 30 días) y pares favoritos multi-dispositivo.</li>
                 <li data-i18n="plans.proFeat3">Exportación limpia (CSV / JSON) de conversiones y escenarios.</li>
               </ul>
+              <div class="plan-pricing-row" aria-label="Precios de pases prepago">
+                <span class="price-pill"><strong data-i18n="plans.trialLabel">Trial 7d</strong>: $0</span>
+                <span class="price-pill"><strong data-i18n="pro.pass30d">Pase 30d</strong>: <span data-plan-price="30d">$12.00 USD</span></span>
+                <span class="price-pill"><strong data-i18n="pro.pass90d">Pase 90d</strong>: <span data-plan-price="90d">$30.00 USD</span></span>
+                <span class="price-pill"><strong data-i18n="pro.pass365d">Pase 365d</strong>: <span data-plan-price="365d">$99.00 USD</span></span>
+              </div>
+              <div class="pay-badges" aria-label="Modalidades de pago aceptadas">
+                <span class="pay-badge" data-channel-badge="binance_p2p" data-i18n="pro.chBinance">Binance Pay / P2P (USDT)</span>
+                <span class="pay-badge" data-channel-badge="paypal_checkout" data-i18n="pro.chPaypal">PayPal / Tarjeta Internacional (USD)</span>
+                <span class="pay-badge" data-channel-badge="crypto_gateway" data-i18n="pro.chCrypto" hidden>Cripto Multi-Wallet</span>
+              </div>
             </div>
             <div class="plan-actions">
               <button type="button" class="btn btn--primary" data-open-pro-dialog data-pass-preset="30d" data-i18n="plans.ctaTrial">Probar 7 días o elegir pase</button>
@@ -270,7 +285,25 @@
     </section>
   </main>
 
+  <nav id="rc-compact-bar" class="compact-bottom-bar" aria-label="Accesos rápidos modo compacto">
+    <a class="compact-bar__btn" href="./proyeccion.html" data-i18n="compact.navProj">Proyección X</a>
+    <button type="button" class="compact-bar__btn" data-open-pro-dialog data-pass-preset="30d" data-i18n="compact.navPro">Planes Pro</button>
+    <button id="rc-compact-exit-btn" type="button" class="compact-bar__btn" data-i18n="compact.navFull">Vista completa</button>
+  </nav>
+
   <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions" data-i18n-aria="footer.aria"></footer>
+
+  <dialog id="rc-install-dialog" class="rc-modal" aria-labelledby="rc-install-dialog-title">
+    <div class="rc-modal__head">
+      <h2 id="rc-install-dialog-title" class="rc-modal__title" data-i18n="pwa.dialogTitle">Agregar RateCents a tu pantalla de inicio</h2>
+      <button type="button" class="icon-btn" data-dialog-close aria-label="Cerrar ventana" data-i18n-aria="pro.closeAria">✕</button>
+    </div>
+    <p class="rc-modal__lead" data-i18n="pwa.dialogLead">Abre RateCents en modo compacto instantáneo sin barra del navegador, incluso con conexión inestable.</p>
+    <ol class="install-steps">
+      <li data-i18n="pwa.step1">1. Toca el botón Compartir (⬆) o el menú (⋮) en tu navegador.</li>
+      <li data-i18n="pwa.step2">2. Selecciona «Agregar a pantalla de inicio» y confirma.</li>
+    </ol>
+  </dialog>
 
   <dialog id="rc-pro-dialog" class="rc-modal" aria-labelledby="rc-pro-dialog-title">
     <div class="rc-modal__head">
@@ -278,16 +311,61 @@
       <button type="button" class="icon-btn" data-dialog-close aria-label="Cerrar ventana" data-i18n-aria="pro.closeAria">✕</button>
     </div>
     <p class="rc-modal__lead" data-i18n="pro.dialogLead">Sin renovación automática sorpresa. La calculadora base sigue 100 % operativa offline en Plan Básico ($0).</p>
-    <div class="pass-selector" role="group" aria-label="Seleccionar duración del pase" data-i18n-aria="pro.passGroupAria">
-      <button type="button" class="pass-btn" data-pass-choice="30d" aria-pressed="true" data-i18n="pro.pass30d">Pase 30d</button>
-      <button type="button" class="pass-btn" data-pass-choice="90d" aria-pressed="false" data-i18n="pro.pass90d">Pase 90d</button>
-      <button type="button" class="pass-btn" data-pass-choice="365d" aria-pressed="false" data-i18n="pro.pass365d">Pase 365d</button>
+
+    <div id="rc-session-bar" class="session-bar" hidden>
+      <span id="rc-session-email" class="session-bar__email"></span>
+      <button id="rc-logout-btn" type="button" class="btn btn--secondary btn--compact" data-i18n="pro.logoutBtn">Cerrar sesión</button>
     </div>
+
+    <div id="rc-auth-box" class="auth-box">
+      <div class="auth-tabs" role="tablist" aria-label="Acceso a cuenta JW Solutions">
+        <button type="button" role="tab" class="pass-btn is-selected" data-auth-tab="login" aria-selected="true" data-i18n="pro.authTabLogin">Iniciar sesión</button>
+        <button type="button" role="tab" class="pass-btn" data-auth-tab="register" aria-selected="false" data-i18n="pro.authTabRegister">Crear cuenta</button>
+      </div>
+      <form id="rc-auth-form" class="auth-form" novalidate>
+        <div class="auth-form__row">
+          <input id="rc-auth-email" class="field__control" type="email" name="email" autocomplete="email" maxlength="254" required placeholder="Correo electrónico" data-i18n-placeholder="pro.authEmailPlaceholder">
+          <input id="rc-auth-password" class="field__control" type="password" name="password" autocomplete="current-password" minlength="1" maxlength="128" required placeholder="Contraseña (10+ caracteres)" data-i18n-placeholder="pro.authPassPlaceholder">
+        </div>
+        <button id="rc-auth-submit" type="submit" class="btn btn--secondary btn--compact" data-i18n="pro.authSubmitLogin">Iniciar sesión</button>
+      </form>
+    </div>
+
+    <div class="pass-selector" role="group" aria-label="Seleccionar duración del pase" data-i18n-aria="pro.passGroupAria">
+      <button type="button" class="pass-btn is-selected" data-pass-choice="30d" aria-pressed="true">Pase 30d · $12.00</button>
+      <button type="button" class="pass-btn" data-pass-choice="90d" aria-pressed="false">Pase 90d · $30.00</button>
+      <button type="button" class="pass-btn" data-pass-choice="365d" aria-pressed="false">Pase 365d · $99.00</button>
+    </div>
+
+    <div class="channel-selector" role="group" aria-label="Seleccionar modalidad de pago" data-i18n-aria="pro.channelGroupAria">
+      <button type="button" class="pass-btn is-selected" data-pay-channel="binance_p2p" aria-pressed="true" data-i18n="pro.chBinance">Binance Pay / P2P (USDT)</button>
+      <button type="button" class="pass-btn" data-pay-channel="paypal_checkout" aria-pressed="false" data-i18n="pro.chPaypal">PayPal / Tarjeta Internacional (USD)</button>
+      <button type="button" class="pass-btn" data-pay-channel="crypto_gateway" aria-pressed="false" data-i18n="pro.chCrypto" hidden>Cripto Multi-Wallet</button>
+    </div>
+
     <div class="rc-modal__actions">
-      <button id="rc-start-trial-btn" type="button" class="btn btn--primary" data-i18n="pro.btnStartTrial">Activar Trial 7 días</button>
-      <button id="rc-pass-checkout-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCheckout">Continuar con pase</button>
+      <button id="rc-start-trial-btn" type="button" class="btn btn--primary" data-i18n="pro.btnStartTrial">Activar Trial 7 días ($0)</button>
+      <button id="rc-pass-checkout-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCheckout">Generar orden de pase</button>
       <button id="rc-pro-copy-summary-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCopySummary">Copiar resumen</button>
     </div>
+
+    <div id="rc-order-box" class="order-box" hidden>
+      <div class="order-box__meta">
+        <span><strong data-i18n="pro.orderCodeLabel">Orden:</strong> <code id="rc-order-code"></code></span>
+        <span><strong data-i18n="pro.orderAmountLabel">Total:</strong> <span id="rc-order-amount"></span></span>
+        <span id="rc-order-status" class="plan-badge"></span>
+      </div>
+      <p id="rc-order-extra" class="muted-note"></p>
+      <div class="order-box__actions">
+        <a id="rc-order-checkout-link" class="btn btn--primary btn--compact" href="https://api.jw-solutions.com" target="_blank" rel="noopener noreferrer" hidden data-i18n="pro.openCheckoutBtn">Abrir checkout seguro ↗</a>
+        <button id="rc-verify-order-btn" type="button" class="btn btn--secondary btn--compact" data-i18n="pro.verifyOrderBtn">Verificar pago</button>
+      </div>
+      <form id="rc-txid-form" class="txid-form" hidden>
+        <input id="rc-txid-input" class="field__control" type="text" name="txid" maxlength="80" autocomplete="off" placeholder="TxID de Binance (6–80 caracteres)" data-i18n-placeholder="pro.txidPlaceholder">
+        <button type="submit" class="btn btn--primary btn--compact" data-i18n="pro.txidSubmit">Reportar TxID</button>
+      </form>
+    </div>
+
     <p id="rc-pro-status" class="rc-modal__status" role="status" aria-live="polite" data-i18n="pro.statusOfflineHint">Modo local activo: conecta tu cuenta en api.jw-solutions.com para sincronizar Pro.</p>
   </dialog>
 

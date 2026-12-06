@@ -5,7 +5,7 @@
  *   estrategia estricta Network-Only (nunca se cachean en SW).
  */
 
-const CACHE_NAME = 'ratecents-shell-v1';
+const CACHE_NAME = 'ratecents-shell-v2';
 
 const APP_SHELL = [
   '/',
@@ -23,6 +23,7 @@ const APP_SHELL = [
   '/src/js/ui-shell.js',
   '/src/js/disclosure.js',
   '/src/js/i18n.js',
+  '/src/js/locale-context.js',
   '/src/js/api-client.js',
   '/src/js/modal-dialog.js',
   '/src/js/pro-funnel.js',

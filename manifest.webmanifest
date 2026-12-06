@@ -2,7 +2,7 @@
   "name": "RateCents",
   "short_name": "RateCents",
   "description": "Calculadora cambiaria bidireccional Venezuela y LATAM/Europa con precisión al centavo.",
-  "start_url": "/",
+  "start_url": "/?mode=compact",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0B0F14",

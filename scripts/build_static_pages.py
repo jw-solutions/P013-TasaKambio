@@ -368,7 +368,37 @@ def validate_post_source(post: dict) -> list[str]:
     return errors
 
 
-def render_post_page(post: dict, cfg: dict, csp_policy: str) -> str:
+def render_related_posts_html(current_slug: str, all_posts: list[dict], out_dir: str, base_url: str) -> str:
+    others = [p for p in all_posts if p.get("slug") != current_slug]
+    if not others:
+        return ""
+    cards: list[str] = []
+    for item in others:
+        slug = str(item["slug"])
+        canonical = f"{base_url}/{out_dir}/{slug}/"
+        cards.append(
+            f"""        <article class="guide-card">
+          <p class="eyebrow">{html.escape(str(item.get("tag") or "Guía"))} · {html.escape(str(item.get("date") or ""))}</p>
+          <h3 class="guide-card__title">{html.escape(str(item["title"]))}</h3>
+          <p class="muted-note">{html.escape(str(item["description"]))}</p>
+          <a class="guide-card__link" href="{html.escape(canonical, quote=True)}" data-i18n="guides.readMore">Leer guía →</a>
+        </article>"""
+        )
+    cards_html = "\n".join(cards)
+    return f"""    <section class="panel" aria-labelledby="related-posts-heading">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow" data-i18n="posts.relatedEyebrow">Continuar leyendo</p>
+          <h2 id="related-posts-heading" class="section-title" data-i18n="posts.relatedHeading">Más guías y análisis publicados</h2>
+        </div>
+      </div>
+      <div class="guides-list">
+{cards_html}
+      </div>
+    </section>"""
+
+
+def render_post_page(post: dict, cfg: dict, csp_policy: str, all_posts: list[dict] | None = None) -> str:
     base_url = resolve_canonical_base_url(cfg)
     brand_name = str(cfg.get("brand", {}).get("workingName") or "RateCents")
     out_dir = str(cfg.get("posts", {}).get("outputDir") or "posts").strip("/")
@@ -397,6 +427,7 @@ def render_post_page(post: dict, cfg: dict, csp_policy: str) -> str:
     )
     hreflangs = build_hreflang_links(canonical_url)
     header_html = build_header_html(brand_name, "brand.badgePosts", "Guías", "../../")
+    related_html = render_related_posts_html(post["slug"], all_posts or [], out_dir, base_url)
 
     return f"""<!DOCTYPE html>
 <html lang="es">
@@ -413,6 +444,8 @@ def render_post_page(post: dict, cfg: dict, csp_policy: str) -> str:
   <meta property="og:image" content="{html.escape(og_image, quote=True)}">
   <link rel="canonical" href="{html.escape(canonical_url, quote=True)}">
 {hreflangs}
+  <link rel="alternate" type="application/rss+xml" title="{html.escape(brand_name, quote=True)} RSS" href="../../feed.xml">
+  <link rel="alternate" type="application/feed+json" title="{html.escape(brand_name, quote=True)} JSON Feed" href="../../feed.json">
   <link rel="icon" type="image/svg+xml" href="../../assets/brand/favicon.svg">
   <link rel="icon" href="../../assets/brand/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="../../assets/brand/apple-touch-icon.png">
@@ -428,6 +461,10 @@ def render_post_page(post: dict, cfg: dict, csp_policy: str) -> str:
 {header_html}
 
   <main id="main-content" class="container main-stack">
+    <nav class="post-backbar" aria-label="Navegación rápida">
+      <a class="btn btn--secondary btn--compact" href="../../index.html" data-i18n="posts.backToCalc">← Volver a la calculadora RateCents</a>
+      <a class="btn btn--secondary btn--compact" href="../../proyeccion.html" data-i18n="nav.projection">Historial y Proyección X</a>
+    </nav>
     <article class="panel">
       <header class="panel-head">
         <div>
@@ -440,6 +477,7 @@ def render_post_page(post: dict, cfg: dict, csp_policy: str) -> str:
       </div>
       <p class="disclaimer-box" role="note" data-i18n="proj.disclaimer">Contenido informativo y educativo del ecosistema JW Solutions. No constituye asesoria financiera.</p>
     </article>
+{related_html}
   </main>
 
   <footer id="network-footer" class="network-footer" aria-label="Ecosistema JW Solutions" data-i18n-aria="footer.aria"></footer>
@@ -503,26 +541,110 @@ def build_robots_txt(base_url: str) -> str:
     return f"User-agent: *\nAllow: /\n\nSitemap: {base_url}/sitemap.xml\n"
 
 
+def build_rss_feed_xml(base_url: str, brand_name: str, posts: list[dict], out_dir: str, build_date: str) -> str:
+    items_xml: list[str] = []
+    for post in sorted(posts, key=lambda p: (str(p.get("date") or ""), str(p.get("slug") or "")), reverse=True):
+        link = f"{base_url}/{out_dir}/{post['slug']}/"
+        items_xml.append(
+            f"""    <item>
+      <title>{html.escape(str(post["title"]))}</title>
+      <link>{html.escape(link)}</link>
+      <guid isPermaLink="true">{html.escape(link)}</guid>
+      <pubDate>{html.escape(str(post["date"]))}T14:00:00Z</pubDate>
+      <category>{html.escape(str(post["tag"]))}</category>
+      <description>{html.escape(str(post["description"]))}</description>
+    </item>"""
+        )
+    for slug, from_code, to_code, label in PRIORITY_PAIRS[:6]:
+        link = f"{base_url}/pares/{slug}/"
+        items_xml.append(
+            f"""    <item>
+      <title>{html.escape(f"Convertir {from_code} a {to_code} — {brand_name}")}</title>
+      <link>{html.escape(link)}</link>
+      <guid isPermaLink="true">{html.escape(link)}</guid>
+      <pubDate>{html.escape(build_date)}T14:00:00Z</pubDate>
+      <category>Corredores</category>
+      <description>{html.escape(f"Tabla de referencia rápida y calculadora bidireccional para {label}.")}</description>
+    </item>"""
+        )
+    items_block = "\n".join(items_xml)
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{html.escape(brand_name)} — Guías y Corredores Cambiarios</title>
+    <link>{html.escape(base_url)}/</link>
+    <description>Guías de tesorería multimoneda y corredores cambiarios de referencia de {html.escape(brand_name)}.</description>
+    <language>es</language>
+    <atom:link href="{html.escape(base_url)}/feed.xml" rel="self" type="application/rss+xml"/>
+{items_block}
+  </channel>
+</rss>
+"""
+
+
+def build_json_feed(base_url: str, brand_name: str, posts: list[dict], out_dir: str, build_date: str) -> dict:
+    items: list[dict] = []
+    for post in sorted(posts, key=lambda p: (str(p.get("date") or ""), str(p.get("slug") or "")), reverse=True):
+        link = f"{base_url}/{out_dir}/{post['slug']}/"
+        items.append(
+            {
+                "id": link,
+                "url": link,
+                "title": post["title"],
+                "summary": post["description"],
+                "date_published": f"{post['date']}T14:00:00Z",
+                "tags": [post["tag"]],
+                "language": "es",
+            }
+        )
+    for slug, from_code, to_code, label in PRIORITY_PAIRS[:6]:
+        link = f"{base_url}/pares/{slug}/"
+        items.append(
+            {
+                "id": link,
+                "url": link,
+                "title": f"Convertir {from_code} a {to_code} — {brand_name}",
+                "summary": f"Tabla de referencia rápida y calculadora bidireccional para {label}.",
+                "date_published": f"{build_date}T14:00:00Z",
+                "tags": ["Corredores", from_code, to_code],
+                "language": "es",
+            }
+        )
+    return {
+        "version": "https://jsonfeed.org/version/1.1",
+        "title": f"{brand_name} — Guías y Corredores Cambiarios",
+        "home_page_url": f"{base_url}/",
+        "feed_url": f"{base_url}/feed.json",
+        "language": "es",
+        "items": items,
+    }
+
+
 def build_all(root_dir: Path = ROOT) -> dict[str, int]:
     cfg = json.loads((root_dir / "site.config.json").read_text(encoding="utf-8"))
     base_url = resolve_canonical_base_url(cfg)
+    brand_name = str(cfg.get("brand", {}).get("workingName") or "RateCents")
     csp_policy = extract_csp_from_headers(root_dir)
 
     currencies_by_code = {c["code"]: c for c in cfg["markets"]["currencies"] if c.get("enabled", True)}
     posts_dir = root_dir / "content" / "posts"
     post_files = sorted(posts_dir.glob("*.json")) if posts_dir.exists() else []
 
-    post_dates = []
-    compiled_posts: list[tuple[str, str]] = []
-    manifest_path = root_dir / "content" / "posts-manifest.json"
-    out_posts_dir = str(cfg.get("posts", {}).get("outputDir") or "posts").strip("/")
-
+    loaded_posts: list[dict] = []
     for pf in post_files:
         post = json.loads(pf.read_text(encoding="utf-8"))
         errors = validate_post_source(post)
         if errors:
             raise ValueError(f"{pf.name}: {' | '.join(errors)}")
-        rendered = render_post_page(post, cfg, csp_policy)
+        loaded_posts.append(post)
+
+    post_dates = []
+    compiled_posts: list[tuple[str, str]] = []
+    manifest_path = root_dir / "content" / "posts-manifest.json"
+    out_posts_dir = str(cfg.get("posts", {}).get("outputDir") or "posts").strip("/")
+
+    for post in loaded_posts:
+        rendered = render_post_page(post, cfg, csp_policy, all_posts=loaded_posts)
         out_file = root_dir / out_posts_dir / post["slug"] / "index.html"
         out_file.parent.mkdir(parents=True, exist_ok=True)
         out_file.write_text(rendered, encoding="utf-8")
@@ -551,6 +673,14 @@ def build_all(root_dir: Path = ROOT) -> dict[str, int]:
     ]
     (root_dir / "sitemap.xml").write_text(build_sitemap_xml(sitemap_urls), encoding="utf-8")
     (root_dir / "robots.txt").write_text(build_robots_txt(base_url), encoding="utf-8")
+    (root_dir / "feed.xml").write_text(
+        build_rss_feed_xml(base_url, brand_name, loaded_posts, out_posts_dir, build_date),
+        encoding="utf-8",
+    )
+    atomic_write_json(
+        root_dir / "feed.json",
+        build_json_feed(base_url, brand_name, loaded_posts, out_posts_dir, build_date),
+    )
 
     return {
         "pairs": len(compiled_pairs),

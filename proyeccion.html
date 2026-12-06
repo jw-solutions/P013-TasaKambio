@@ -17,6 +17,8 @@
   <link rel="alternate" hreflang="fr" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=fr">
   <link rel="alternate" hreflang="de" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=de">
   <link rel="alternate" hreflang="it" href="https://ratecents.jw-solutions.com/proyeccion.html?lang=it">
+  <link rel="alternate" type="application/rss+xml" title="RateCents RSS" href="./feed.xml">
+  <link rel="alternate" type="application/feed+json" title="RateCents JSON Feed" href="./feed.json">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ratecents.jw-solutions.com/proyeccion.html">
   <meta property="og:title" content="Historial y Proyeccion X — RateCents">
@@ -162,16 +164,61 @@
       <button type="button" class="icon-btn" data-dialog-close aria-label="Cerrar ventana" data-i18n-aria="pro.closeAria">✕</button>
     </div>
     <p class="rc-modal__lead" data-i18n="pro.dialogLead">Sin renovación automática sorpresa. La calculadora base sigue 100 % operativa offline en Plan Básico ($0).</p>
-    <div class="pass-selector" role="group" aria-label="Seleccionar duración del pase" data-i18n-aria="pro.passGroupAria">
-      <button type="button" class="pass-btn" data-pass-choice="30d" aria-pressed="true" data-i18n="pro.pass30d">Pase 30d</button>
-      <button type="button" class="pass-btn" data-pass-choice="90d" aria-pressed="false" data-i18n="pro.pass90d">Pase 90d</button>
-      <button type="button" class="pass-btn" data-pass-choice="365d" aria-pressed="false" data-i18n="pro.pass365d">Pase 365d</button>
+
+    <div id="rc-session-bar" class="session-bar" hidden>
+      <span id="rc-session-email" class="session-bar__email"></span>
+      <button id="rc-logout-btn" type="button" class="btn btn--secondary btn--compact" data-i18n="pro.logoutBtn">Cerrar sesión</button>
     </div>
+
+    <div id="rc-auth-box" class="auth-box">
+      <div class="auth-tabs" role="tablist" aria-label="Acceso a cuenta JW Solutions">
+        <button type="button" role="tab" class="pass-btn is-selected" data-auth-tab="login" aria-selected="true" data-i18n="pro.authTabLogin">Iniciar sesión</button>
+        <button type="button" role="tab" class="pass-btn" data-auth-tab="register" aria-selected="false" data-i18n="pro.authTabRegister">Crear cuenta</button>
+      </div>
+      <form id="rc-auth-form" class="auth-form" novalidate>
+        <div class="auth-form__row">
+          <input id="rc-auth-email" class="field__control" type="email" name="email" autocomplete="email" maxlength="254" required placeholder="Correo electrónico" data-i18n-placeholder="pro.authEmailPlaceholder">
+          <input id="rc-auth-password" class="field__control" type="password" name="password" autocomplete="current-password" minlength="1" maxlength="128" required placeholder="Contraseña (10+ caracteres)" data-i18n-placeholder="pro.authPassPlaceholder">
+        </div>
+        <button id="rc-auth-submit" type="submit" class="btn btn--secondary btn--compact" data-i18n="pro.authSubmitLogin">Iniciar sesión</button>
+      </form>
+    </div>
+
+    <div class="pass-selector" role="group" aria-label="Seleccionar duración del pase" data-i18n-aria="pro.passGroupAria">
+      <button type="button" class="pass-btn is-selected" data-pass-choice="30d" aria-pressed="true">Pase 30d · $12.00</button>
+      <button type="button" class="pass-btn" data-pass-choice="90d" aria-pressed="false">Pase 90d · $30.00</button>
+      <button type="button" class="pass-btn" data-pass-choice="365d" aria-pressed="false">Pase 365d · $99.00</button>
+    </div>
+
+    <div class="channel-selector" role="group" aria-label="Seleccionar modalidad de pago" data-i18n-aria="pro.channelGroupAria">
+      <button type="button" class="pass-btn is-selected" data-pay-channel="binance_p2p" aria-pressed="true" data-i18n="pro.chBinance">Binance Pay / P2P (USDT)</button>
+      <button type="button" class="pass-btn" data-pay-channel="paypal_checkout" aria-pressed="false" data-i18n="pro.chPaypal">PayPal / Tarjeta Internacional (USD)</button>
+      <button type="button" class="pass-btn" data-pay-channel="crypto_gateway" aria-pressed="false" data-i18n="pro.chCrypto" hidden>Cripto Multi-Wallet</button>
+    </div>
+
     <div class="rc-modal__actions">
-      <button id="rc-start-trial-btn" type="button" class="btn btn--primary" data-i18n="pro.btnStartTrial">Activar Trial 7 días</button>
-      <button id="rc-pass-checkout-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCheckout">Continuar con pase</button>
+      <button id="rc-start-trial-btn" type="button" class="btn btn--primary" data-i18n="pro.btnStartTrial">Activar Trial 7 días ($0)</button>
+      <button id="rc-pass-checkout-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCheckout">Generar orden de pase</button>
       <button id="rc-pro-copy-summary-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCopySummary">Copiar resumen</button>
     </div>
+
+    <div id="rc-order-box" class="order-box" hidden>
+      <div class="order-box__meta">
+        <span><strong data-i18n="pro.orderCodeLabel">Orden:</strong> <code id="rc-order-code"></code></span>
+        <span><strong data-i18n="pro.orderAmountLabel">Total:</strong> <span id="rc-order-amount"></span></span>
+        <span id="rc-order-status" class="plan-badge"></span>
+      </div>
+      <p id="rc-order-extra" class="muted-note"></p>
+      <div class="order-box__actions">
+        <a id="rc-order-checkout-link" class="btn btn--primary btn--compact" href="https://api.jw-solutions.com" target="_blank" rel="noopener noreferrer" hidden data-i18n="pro.openCheckoutBtn">Abrir checkout seguro ↗</a>
+        <button id="rc-verify-order-btn" type="button" class="btn btn--secondary btn--compact" data-i18n="pro.verifyOrderBtn">Verificar pago</button>
+      </div>
+      <form id="rc-txid-form" class="txid-form" hidden>
+        <input id="rc-txid-input" class="field__control" type="text" name="txid" maxlength="80" autocomplete="off" placeholder="TxID de Binance (6–80 caracteres)" data-i18n-placeholder="pro.txidPlaceholder">
+        <button type="submit" class="btn btn--primary btn--compact" data-i18n="pro.txidSubmit">Reportar TxID</button>
+      </form>
+    </div>
+
     <p id="rc-pro-status" class="rc-modal__status" role="status" aria-live="polite" data-i18n="pro.statusOfflineHint">Modo local activo: conecta tu cuenta en api.jw-solutions.com para sincronizar Pro.</p>
   </dialog>
 

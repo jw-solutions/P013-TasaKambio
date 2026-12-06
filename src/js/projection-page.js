@@ -14,8 +14,9 @@ import { initGa4Consent } from './ga4-consent.js';
 import { el, clearNode, cleanInput } from './dom-safe.js';
 import { initUiShell } from './ui-shell.js';
 import { initDisclosures } from './disclosure.js';
-import { initI18n, t, getIntlLocale } from './i18n.js';
+import { initI18n, t, getIntlLocale, getCurrentLang } from './i18n.js';
 import { initProFunnel } from './pro-funnel.js';
+import { resolveInitialPair } from './locale-context.js';
 
 async function initProjectionPage() {
   initUiShell();
@@ -50,7 +51,9 @@ async function initProjectionPage() {
     opt.value = ref.id;
     refSelect.append(opt);
   }
-  refSelect.value = cfg.markets.defaultVeReference || 'bcv';
+  const initCtx = resolveInitialPair({ lang: getCurrentLang() });
+  const preferredRef = (initCtx.from === 'EUR' || initCtx.to === 'EUR') ? 'eur_bcv' : (cfg.markets.defaultVeReference || 'bcv');
+  refSelect.value = snapshot.veRates[preferredRef] ? preferredRef : (cfg.markets.defaultVeReference || 'bcv');
 
   const todayIso = new Date().toISOString().slice(0, 10);
   const minDate = addDaysIso(todayIso, cfg.projection.minHorizonDays);
@@ -148,9 +151,6 @@ async function initProjectionPage() {
 
   window.addEventListener('rc:lang', () => {
     renderNetworkFooter(footerRoot, cfg);
-  initProFunnel(cfg, {
-    getSummaryText: (pass) => `${narrativeHeadline.textContent || 'RateCents'} · ${narrativeBand.textContent || ''} (${pass})`
-  });
     renderProjection();
   });
 

@@ -1,0 +1,135 @@
+name: Syndicate RateCents Posts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'posts/**'
+      - 'feed.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syndicate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Syndicate latest post to Dev.to (optional)
+        if: ${{ secrets.DEVTO_API_KEY != '' }}
+        env:
+          DEVTO_API_KEY: ${{ secrets.DEVTO_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          feed = json.loads(open("feed.json", encoding="utf-8").read())
+          posts = [i for i in feed.get("items", []) if "/posts/" in i.get("url", "")]
+          if not posts:
+              print("No posts to syndicate to Dev.to")
+              raise SystemExit(0)
+          latest = posts[0]
+          payload = {
+              "article": {
+                  "title": latest["title"],
+                  "published": True,
+                  "canonical_url": latest["url"],
+                  "description": latest.get("summary", ""),
+                  "body_markdown": f"{latest.get('summary', '')}\n\nLeer artículo completo en [RateCents]({latest['url']}).",
+                  "tags": ["finance", "fintech", "currency", "productivity"]
+              }
+          }
+          req = urllib.request.Request(
+              "https://dev.to/api/articles",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "api-key": os.environ["DEVTO_API_KEY"],
+                  "Content-Type": "application/json",
+                  "User-Agent": "RateCents-Syndicator/1.0"
+              },
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  print("Dev.to status:", r.status)
+          except urllib.error.HTTPError as exc:
+              print(f"Dev.to skipped/error HTTP {exc.code}")
+          PY
+
+      - name: Syndicate latest post to Hashnode (optional)
+        if: ${{ secrets.HASHNODE_TOKEN != '' && secrets.HASHNODE_PUBLICATION_ID != '' }}
+        env:
+          HASHNODE_TOKEN: ${{ secrets.HASHNODE_TOKEN }}
+          HASHNODE_PUBLICATION_ID: ${{ secrets.HASHNODE_PUBLICATION_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          feed = json.loads(open("feed.json", encoding="utf-8").read())
+          posts = [i for i in feed.get("items", []) if "/posts/" in i.get("url", "")]
+          if not posts:
+              print("No posts to syndicate to Hashnode")
+              raise SystemExit(0)
+          latest = posts[0]
+          query = """
+          mutation PublishPost($input: PublishPostInput!) {
+            publishPost(input: $input) { post { id url } }
+          }
+          """
+          payload = {
+              "query": query,
+              "variables": {
+                  "input": {
+                      "publicationId": os.environ["HASHNODE_PUBLICATION_ID"],
+                      "title": latest["title"],
+                      "originalArticleURL": latest["url"],
+                      "contentMarkdown": f"{latest.get('summary', '')}\n\nLeer guía completa en [RateCents]({latest['url']})."
+                  }
+              }
+          }
+          req = urllib.request.Request(
+              "https://gql.hashnode.com/",
+              data=json.dumps(payload).encode("utf-8"),
+              headers={
+                  "Authorization": os.environ["HASHNODE_TOKEN"],
+                  "Content-Type": "application/json",
+                  "User-Agent": "RateCents-Syndicator/1.0"
+              },
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  print("Hashnode status:", r.status)
+          except urllib.error.HTTPError as exc:
+              print(f"Hashnode skipped/error HTTP {exc.code}")
+          PY
+
+      - name: Notify Telegram channel (optional)
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          feed = json.loads(open("feed.json", encoding="utf-8").read())
+          posts = [i for i in feed.get("items", []) if "/posts/" in i.get("url", "")]
+          if not posts:
+              print("No posts to notify on Telegram")
+              raise SystemExit(0)
+          latest = posts[0]
+          text = f"Nueva guía en RateCents:\n{latest['title']}\n\n{latest.get('summary', '')}\n{latest['url']}"
+          url = f"https://api.telegram.org/bot{os.environ['TELEGRAM_BOT_TOKEN']}/sendMessage"
+          req = urllib.request.Request(
+              url,
+              data=json.dumps({"chat_id": os.environ["TELEGRAM_CHAT_ID"], "text": text}).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST"
+          )
+          try:
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  print("Telegram status:", r.status)
+          except urllib.error.HTTPError as exc:
+              print(f"Telegram skipped/error HTTP {exc.code}")
+          PY

@@ -1,6 +1,7 @@
 /**
  * Controlador principal de la pantalla de inicio (index.html).
- * Calculadora bidireccional multi-pais + vista resumida colapsable + i18n en 7 idiomas + footer 1x4.
+ * Calculadora bidireccional multi-pais + adaptacion geo/locale + franja VE 1 fila +
+ * instalacion PWA + modo compacto movil 100dvh + i18n en 7 idiomas + footer 1x4.
  * Construccion DOM segura via dom-safe.js (WCAG 2.2 AAA).
  */
 
@@ -15,9 +16,21 @@ import { initGa4Consent } from './ga4-consent.js';
 import { el, clearNode, cleanInput } from './dom-safe.js';
 import { initUiShell } from './ui-shell.js';
 import { initDisclosures } from './disclosure.js';
-import { initI18n, t, getIntlLocale } from './i18n.js';
+import { initI18n, t, getIntlLocale, getCurrentLang } from './i18n.js';
 import { initProFunnel } from './pro-funnel.js';
-import { copyToClipboard } from './modal-dialog.js';
+import { bindDialog, openDialog, copyToClipboard } from './modal-dialog.js';
+import {
+  resolveInitialPair,
+  saveUserPairPreference,
+  shouldShowVeStrip
+} from './locale-context.js';
+
+const VE_STRIP_ORDER = Object.freeze([
+  { id: 'bcv', labelKey: 'veRefs.shortBcv', fallbackLabel: 'BCV' },
+  { id: 'p2p', labelKey: 'veRefs.shortMarket', fallbackLabel: 'Mercado' },
+  { id: 'avg', labelKey: 'veRefs.shortAvg', fallbackLabel: 'Promedio' },
+  { id: 'eur_bcv', labelKey: 'veRefs.shortEurBcv', fallbackLabel: 'EUR BCV' }
+]);
 
 function formatDateTime(iso, locale) {
   const date = iso ? new Date(iso) : new Date();
@@ -32,15 +45,82 @@ function formatDateTime(iso, locale) {
   });
 }
 
+function initCompactMode() {
+  const root = document.documentElement;
+  const toggleBtn = document.getElementById('rc-compact-toggle-btn');
+  const exitBtn = document.getElementById('rc-compact-exit-btn');
+
+  function applyCompact(enabled) {
+    root.classList.toggle('is-compact-view', enabled);
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    }
+  }
+
+  const params = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
+  const isStandalone = typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(display-mode: standalone)').matches
+    : false;
+  const urlMode = params?.get('mode');
+  const startCompact = urlMode === 'compact' || (isStandalone && urlMode !== 'full');
+  applyCompact(startCompact);
+
+  toggleBtn?.addEventListener('click', () => {
+    applyCompact(!root.classList.contains('is-compact-view'));
+  });
+  exitBtn?.addEventListener('click', () => {
+    applyCompact(false);
+  });
+}
+
+function initPwaInstall() {
+  const installBtn = document.getElementById('rc-install-app-btn');
+  const installDialog = document.getElementById('rc-install-dialog');
+  if (installDialog) {
+    bindDialog(installDialog);
+  }
+  let deferredPrompt = null;
+
+  if (typeof window !== 'undefined') {
+    window.addEventListener('beforeinstallprompt', (ev) => {
+      ev.preventDefault();
+      deferredPrompt = ev;
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      if (installBtn) installBtn.hidden = true;
+    });
+  }
+
+  installBtn?.addEventListener('click', async () => {
+    if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
+      try {
+        await deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+      } catch {
+        /* ignore */
+      }
+      deferredPrompt = null;
+      return;
+    }
+    if (installDialog) {
+      openDialog(installDialog, installBtn);
+    }
+  });
+}
+
 async function initHome() {
   initUiShell();
   initDisclosures();
+  initCompactMode();
+  initPwaInstall();
   await initI18n();
 
   const amountInput = document.getElementById('calc-amount');
   const fromSelect = document.getElementById('calc-from');
   const toSelect = document.getElementById('calc-to');
   const veRefSelect = document.getElementById('calc-ve-ref');
+  const veRefField = document.getElementById('ve-ref-field');
   const swapBtn = document.getElementById('calc-swap');
   const refreshBtn = document.getElementById('rates-refresh');
   const resultMain = document.getElementById('calc-result-main');
@@ -51,7 +131,8 @@ async function initHome() {
   const copyStatusEl = document.getElementById('calc-copy-status');
   const quickChips = Array.from(document.querySelectorAll('.quick-chip[data-quick-amount]'));
   const statusBadge = document.getElementById('rates-status');
-  const veCardsGrid = document.getElementById('ve-rates-grid');
+  const veSection = document.getElementById('ve-rates-section');
+  const veStrip = document.getElementById('ve-rates-strip');
   const summaryChart = document.getElementById('home-trend-chart');
   const summaryMetrics = document.getElementById('home-trend-metrics');
   const summaryDisclaimer = document.getElementById('home-projection-disclaimer');
@@ -84,12 +165,23 @@ async function initHome() {
       wgTo.append(wTo);
     }
   }
+
   const validCodes = new Set(currencies.map((c) => c.code));
-  const queryParams = typeof location !== 'undefined' ? new URLSearchParams(location.search) : null;
-  const qFrom = queryParams?.get('from')?.toUpperCase();
-  const qTo = queryParams?.get('to')?.toUpperCase();
-  fromSelect.value = qFrom && validCodes.has(qFrom) ? qFrom : (cfg.markets.defaultFrom || 'USD');
-  toSelect.value = qTo && validCodes.has(qTo) ? qTo : (cfg.markets.defaultTo || 'VES');
+  const initialCtx = resolveInitialPair({
+    lang: getCurrentLang(),
+    validCodes,
+    fallbackFrom: cfg.markets.defaultFrom || 'USD',
+    fallbackTo: cfg.markets.defaultTo || 'VES'
+  });
+  const activeRegion = initialCtx.region;
+  fromSelect.value = initialCtx.from;
+  toSelect.value = initialCtx.to;
+
+  function syncVeVisibility() {
+    const showVe = shouldShowVeStrip(fromSelect.value, toSelect.value, activeRegion);
+    if (veSection) veSection.hidden = !showVe;
+    if (veRefField) veRefField.hidden = !showVe;
+  }
 
   function updateWidgetSnippet() {
     if (!wgFrom || !wgTo || !wgAmount || !wgCode) return;
@@ -122,6 +214,7 @@ async function initHome() {
     veRefSelect.append(opt);
   }
   veRefSelect.value = cfg.markets.defaultVeReference || 'bcv';
+  syncVeVisibility();
 
   renderNetworkFooter(footerRoot, cfg);
   initProFunnel(cfg, {
@@ -169,22 +262,24 @@ async function initHome() {
     statusBadge.textContent = t(key, vars);
   }
 
-  function renderVeCards() {
-    if (!snapshot) return;
+  function renderVeStrip() {
+    if (!snapshot || !veStrip) return;
     const locale = getIntlLocale();
-    clearNode(veCardsGrid);
-    for (const ref of cfg.markets.veReferences) {
-      const rateObj = snapshot.veRates[ref.id];
-      if (!rateObj) continue;
-      const card = el('article', 'rate-card');
-      card.dataset.ref = ref.id;
+    clearNode(veStrip);
+    const refsById = new Map(cfg.markets.veReferences.map((r) => [r.id, r]));
+    for (const slot of VE_STRIP_ORDER) {
+      const ref = refsById.get(slot.id);
+      const rateObj = snapshot.veRates[slot.id];
+      if (!ref || !rateObj) continue;
+      const card = el('article', 've-strip-card');
+      card.dataset.ref = slot.id;
       const stateText = rateObj.live ? t('veRefs.liveTag') : t('veRefs.fallbackTag');
       card.append(
-        el('h3', 'rate-card__title', ref.label),
-        el('p', 'rate-card__value', `${formatMoney(rateObj.value, 2, locale)} VES`),
-        el('p', 'rate-card__meta', t('veRefs.cardMeta', { currency: ref.currency, state: stateText }))
+        el('h3', 've-strip-card__title', t(slot.labelKey) || slot.fallbackLabel),
+        el('p', 've-strip-card__value', `${formatMoney(rateObj.value, 2, locale)} VES`),
+        el('p', 've-strip-card__meta', t('veRefs.cardMeta', { currency: ref.currency, state: stateText }))
       );
-      veCardsGrid.append(card);
+      veStrip.append(card);
     }
   }
 
@@ -287,25 +382,28 @@ async function initHome() {
     } else {
       setStatus('fallback', 'status.fallback');
     }
-    renderVeCards();
+    renderVeStrip();
     renderConversion();
     renderHomeTrendSummary();
+  }
+
+  function handlePairChange() {
+    saveUserPairPreference(fromSelect.value, toSelect.value);
+    syncVeVisibility();
+    renderConversion();
   }
 
   window.addEventListener('rc:lang', () => {
     statusBadge.textContent = t(lastStatusKey, lastStatusVars);
     renderNetworkFooter(footerRoot, cfg);
-  initProFunnel(cfg, {
-    getSummaryText: (pass) => `${resultMain.textContent} · ${resultRate.textContent} · RateCents (${pass})`
-  });
-    renderVeCards();
+    renderVeStrip();
     renderConversion();
     renderHomeTrendSummary();
   });
 
   amountInput.addEventListener('input', renderConversion);
-  fromSelect.addEventListener('change', renderConversion);
-  toSelect.addEventListener('change', renderConversion);
+  fromSelect.addEventListener('change', handlePairChange);
+  toSelect.addEventListener('change', handlePairChange);
   veRefSelect.addEventListener('change', () => {
     renderConversion();
     renderHomeTrendSummary();
@@ -315,7 +413,7 @@ async function initHome() {
     const prevFrom = fromSelect.value;
     fromSelect.value = toSelect.value;
     toSelect.value = prevFrom;
-    renderConversion();
+    handlePairChange();
   });
 
   for (const chip of quickChips) {
@@ -331,6 +429,15 @@ async function initHome() {
   if (copySummaryBtn) {
     copySummaryBtn.addEventListener('click', async () => {
       const textToCopy = lastSummaryPayload || `${resultMain.textContent} | ${resultRate.textContent} | ${cfg.brand.domain}`;
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function' && document.documentElement.classList.contains('is-compact-view')) {
+        try {
+          await navigator.share({ title: cfg.brand.workingName, text: textToCopy });
+          if (copyStatusEl) copyStatusEl.textContent = t('calc.shareOk');
+          return;
+        } catch {
+          /* fallback a portapapeles */
+        }
+      }
       await copyToClipboard(textToCopy, copyStatusEl, t('calc.copyOk'), t('calc.copyFail'));
     });
   }

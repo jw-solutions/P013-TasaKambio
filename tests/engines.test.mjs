@@ -15,12 +15,23 @@ import { parseAmount, buildUsdBaseTable, convertCurrency, formatMoney } from '..
 import { cleanInput, MAX_INPUT_BYTES_UTF8, utf8ByteLength } from '../src/js/dom-safe.js';
 import { resolveLang, normalizeLang, BASE_ES, SUPPORTED_LANGS, t } from '../src/js/i18n.js';
 import {
+  fetchPaymentChannels,
   fetchSessionEntitlement,
+  registerAccount,
+  loginAccount,
+  logoutAccount,
   startTrial7d,
   createPassCheckout,
+  getOrderStatus,
+  reportOrderTxid,
   hasCsrfTokenInMemory,
   resetCsrfTokenInMemory
 } from '../src/js/api-client.js';
+import {
+  resolveInitialPair,
+  saveUserPairPreference,
+  shouldShowVeStrip
+} from '../src/js/locale-context.js';
 import { analyzeHistory, projectToTargetDate, addDaysIso, classifyVolatility } from '../src/js/projection-engine.js';
 import { buildDeterministicNarrative, buildAiNarrativePayload } from '../src/js/projection-narrative.js';
 
@@ -230,7 +241,7 @@ test('i18n resuelve cadena de idioma, normaliza variantes y tiene paridad 1:1 en
   }
 });
 
-test('api-client usa credentials:include, CSRF solo en memoria y degrada offline ante 401/503/fallo', async () => {
+test('api-client usa contrato real /api/*, credentials:include, CSRF solo en memoria y degrada offline', async () => {
   resetCsrfTokenInMemory();
   const memStore = {
     data: new Map(),
@@ -238,72 +249,204 @@ test('api-client usa credentials:include, CSRF solo en memoria y degrada offline
     setItem(k, v) { this.data.set(k, String(v)); }
   };
 
-  // 1) Fallo de red -> degradacion elegante offline sin lanzar error
+  // 1) Fallo de red -> degradacion elegante offline y catalogo determinista
   const netFailFetch = async () => { throw new Error('ECONNREFUSED'); };
+  const catOffline = await fetchPaymentChannels(siteConfig, { fetchFn: netFailFetch });
+  assert.equal(catOffline.live, false);
+  assert.equal(catOffline.plans.pro_30d.amount_usd, '12.00');
+  assert.equal(catOffline.plans.pro_90d.amount_usd, '30.00');
+  assert.equal(catOffline.plans.pro_365d.amount_usd, '99.00');
+
   const entOffline = await fetchSessionEntitlement(siteConfig, { fetchFn: netFailFetch, storage: memStore });
   assert.equal(entOffline.tier, 'free');
   assert.equal(entOffline.mode, 'local');
   assert.equal(hasCsrfTokenInMemory(), false);
 
-  // 2) Respuesta 401 -> modo local, sin autenticar
+  // 2) Respuesta 401 en /api/me -> modo local, sin autenticar
   const auth401Fetch = async (url, opts) => {
+    assert.ok(url.endsWith('/api/me'));
     assert.equal(opts.credentials, 'include');
-    return { ok: false, status: 401, headers: { get: () => null }, json: async () => ({ error: 'unauth' }) };
+    return { ok: false, status: 401, headers: { get: () => null }, json: async () => ({ detail: 'Not authenticated' }) };
   };
   const ent401 = await fetchSessionEntitlement(siteConfig, { fetchFn: auth401Fetch, storage: memStore });
   assert.equal(ent401.authenticated, false);
   assert.equal(ent401.httpStatus, 401);
 
-  // 3) Respuesta 200 con CSRF -> token guardado SOLO en memoria (nunca en storage)
-  const capturedCalls = [];
+  // 3) Flujo completo real contra /api/payments/channels, /api/auth/login, /api/me, /api/subscriptions/trial, /api/payments/orders
   const okFetch = async (url, opts) => {
-    capturedCalls.push({ url, opts });
+    if (url.endsWith('/api/payments/channels')) {
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({
+          plans: {
+            pro_30d: { id: 'pro_30d', days: 30, amount_usd: '12.00', currency: 'USD' },
+            pro_90d: { id: 'pro_90d', days: 90, amount_usd: '30.00', currency: 'USD' },
+            pro_365d: { id: 'pro_365d', days: 365, amount_usd: '99.00', currency: 'USD' }
+          },
+          channels: {
+            binance_p2p: { enabled: true },
+            paypal_checkout: { enabled: true },
+            crypto_gateway: { enabled: true }
+          }
+        })
+      };
+    }
     assert.equal(opts.credentials, 'include');
-    if (url.includes('/session/entitlement')) {
+    if (url.endsWith('/api/auth/login')) {
+      const body = JSON.parse(opts.body);
+      assert.deepEqual(Object.keys(body).sort(), ['email', 'password']);
       return {
         ok: true,
         status: 200,
-        headers: { get: (h) => (h.toLowerCase() === 'x-csrf-token' ? 'csrf_mem_secret_123' : null) },
-        json: async () => ({ tier: 'free', planType: 'basic', active: false, authenticated: true })
+        headers: { get: () => null },
+        json: async () => ({ ok: true, csrf_token: 'csrf_mem_secret_123', plan: 'free' })
       };
     }
-    if (url.includes('/entitlements/trial')) {
+    if (url.endsWith('/api/me')) {
       assert.equal(opts.headers['X-CSRF-Token'], 'csrf_mem_secret_123');
       return {
         ok: true,
         status: 200,
         headers: { get: () => null },
-        json: async () => ({ tier: 'pro', planType: 'trial_7d', active: true, expiresAt: '2026-12-12T00:00:00Z' })
+        json: async () => ({ email: 'user@example.invalid', plan: 'free', pro_active: false, plan_id: 'free', trial_auto_activated: false, expires_at: null })
       };
     }
-    if (url.includes('/billing/passes/checkout')) {
+    if (url.endsWith('/api/subscriptions/trial')) {
+      const body = JSON.parse(opts.body);
+      assert.deepEqual(Object.keys(body), ['device_fingerprint']);
       assert.equal(opts.headers['X-CSRF-Token'], 'csrf_mem_secret_123');
+      return {
+        ok: true,
+        status: 201,
+        headers: { get: () => null },
+        json: async () => ({ ok: true, plan: 'pro', plan_id: 'trial_7d', expires_at: '2026-12-12T00:00:00Z' })
+      };
+    }
+    if (url.endsWith('/api/payments/orders')) {
+      const body = JSON.parse(opts.body);
+      assert.deepEqual(Object.keys(body).sort(), ['channel', 'plan_id']);
+      assert.equal(body.plan_id, 'pro_90d');
+      assert.equal(body.channel, 'paypal_checkout');
+      assert.equal(opts.headers['X-CSRF-Token'], 'csrf_mem_secret_123');
+      return {
+        ok: true,
+        status: 201,
+        headers: { get: () => null },
+        json: async () => ({
+          order_code: 'JW-ABC234567',
+          plan_id: 'pro_90d',
+          channel: 'paypal_checkout',
+          amount_usd: '30.00',
+          currency: 'USD',
+          status: 'PENDING',
+          checkout_url: 'https://www.paypal.com/checkoutnow?token=ORDER123'
+        })
+      };
+    }
+    if (url.endsWith('/api/payments/orders/JW-ABC234567')) {
       return {
         ok: true,
         status: 200,
         headers: { get: () => null },
-        json: async () => ({ checkoutUrl: 'https://api.jw-solutions.com/checkout/rc-90d' })
+        json: async () => ({ order_code: 'JW-ABC234567', status: 'PAID', amount_usd: '30.00', currency: 'USD' })
       };
+    }
+    if (url.endsWith('/api/payments/orders/JW-ABC234567/report')) {
+      const body = JSON.parse(opts.body);
+      assert.deepEqual(Object.keys(body), ['txid']);
+      return {
+        ok: true,
+        status: 200,
+        headers: { get: () => null },
+        json: async () => ({ ok: true, status: 'CANDIDATE', activated: false })
+      };
+    }
+    if (url.endsWith('/api/auth/logout')) {
+      return { ok: true, status: 204, headers: { get: () => null }, json: async () => null };
     }
     return { ok: false, status: 503, headers: { get: () => null }, json: async () => ({}) };
   };
 
-  await fetchSessionEntitlement(siteConfig, { fetchFn: okFetch, storage: memStore });
+  const catLive = await fetchPaymentChannels(siteConfig, { fetchFn: okFetch });
+  assert.equal(catLive.live, true);
+  assert.equal(catLive.channels.crypto_gateway.enabled, true);
+
+  const loginRes = await loginAccount(siteConfig, { email: 'user@example.invalid', password: 'PasswordSeguro123!' }, { fetchFn: okFetch, storage: memStore });
+  assert.equal(loginRes.ok, true);
   assert.equal(hasCsrfTokenInMemory(), true);
   for (const val of memStore.data.values()) {
     assert.equal(val.includes('csrf_mem_secret_123'), false, 'CSRF nunca debe persistirse en localStorage');
   }
 
-  const trialRes = await startTrial7d(siteConfig, { fetchFn: okFetch, storage: memStore });
+  const trialRes = await startTrial7d(siteConfig, { fetchFn: okFetch, storage: memStore, deviceFingerprint: 'fp_test_123' });
   assert.equal(trialRes.ok, true);
   assert.equal(trialRes.entitlement.planType, 'trial_7d');
 
-  const passRes = await createPassCheckout(siteConfig, '90d', { fetchFn: okFetch });
+  const passRes = await createPassCheckout(siteConfig, '90d', { channel: 'paypal_checkout', fetchFn: okFetch });
   assert.equal(passRes.ok, true);
-  assert.equal(passRes.pass, '90d');
+  assert.equal(passRes.planId, 'pro_90d');
+  assert.equal(passRes.checkoutUrl, 'https://www.paypal.com/checkoutnow?token=ORDER123');
+
+  const statusRes = await getOrderStatus(siteConfig, 'JW-ABC234567', { fetchFn: okFetch });
+  assert.equal(statusRes.ok, true);
+  assert.equal(statusRes.paid, true);
+
+  const repBad = await reportOrderTxid(siteConfig, 'JW-ABC234567', '123', { fetchFn: okFetch });
+  assert.equal(repBad.invalidTxid, true);
+  const repOk = await reportOrderTxid(siteConfig, 'JW-ABC234567', 'TXID_VALID_987654', { fetchFn: okFetch });
+  assert.equal(repOk.ok, true);
 
   await assert.rejects(() => createPassCheckout(siteConfig, '7d', { fetchFn: okFetch }));
-  resetCsrfTokenInMemory();
+  await assert.rejects(() => createPassCheckout(siteConfig, '30d', { channel: 'pago_movil', fetchFn: okFetch }));
+
+  await logoutAccount(siteConfig, { fetchFn: okFetch, storage: memStore });
+  assert.equal(hasCsrfTokenInMemory(), false);
+  assert.equal(typeof registerAccount, 'function');
+});
+
+test('locale-context resuelve presets geo/locale, prioridad URL > localStorage > region y visibilidad VE', () => {
+  const validCodes = new Set(['VES', 'USD', 'EUR', 'COP', 'CLP', 'PEN']);
+  const memStore = {
+    data: new Map(),
+    getItem(k) { return this.data.get(k) ?? null; },
+    setItem(k, v) { this.data.set(k, String(v)); }
+  };
+
+  // 1) Venezuela -> USD -> VES + franja VE visible
+  const veCtx = resolveInitialPair({ search: '', storage: memStore, lang: 'es', timeZone: 'America/Caracas', navigatorLanguage: 'es-VE', validCodes });
+  assert.equal(veCtx.from, 'USD');
+  assert.equal(veCtx.to, 'VES');
+  assert.equal(veCtx.showVeStrip, true);
+
+  // 2) Colombia -> COP -> USD + franja VE oculta por defecto
+  const coCtx = resolveInitialPair({ search: '', storage: memStore, lang: 'es', timeZone: 'America/Bogota', navigatorLanguage: 'es-CO', validCodes });
+  assert.equal(coCtx.from, 'COP');
+  assert.equal(coCtx.to, 'USD');
+  assert.equal(coCtx.showVeStrip, false);
+
+  // 3) Internacional -> USD -> EUR + franja VE oculta
+  const usCtx = resolveInitialPair({ search: '', storage: memStore, lang: 'en', timeZone: 'America/New_York', navigatorLanguage: 'en-US', validCodes });
+  assert.equal(usCtx.from, 'USD');
+  assert.equal(usCtx.to, 'EUR');
+  assert.equal(usCtx.showVeStrip, false);
+  assert.equal(shouldShowVeStrip('USD', 'VES', 'INTL'), true);
+  assert.equal(shouldShowVeStrip('USD', 'EUR', 'INTL'), false);
+
+  // 4) Preferencia guardada en localStorage prevalece sobre region
+  saveUserPairPreference('EUR', 'PEN', memStore);
+  const storedCtx = resolveInitialPair({ search: '', storage: memStore, lang: 'es', timeZone: 'America/Caracas', navigatorLanguage: 'es-VE', validCodes });
+  assert.equal(storedCtx.from, 'EUR');
+  assert.equal(storedCtx.to, 'PEN');
+  assert.equal(storedCtx.source, 'storage');
+
+  // 5) Parametros URL prevalecen sobre localStorage
+  const urlCtx = resolveInitialPair({ search: '?from=CLP&to=VES', storage: memStore, lang: 'en', timeZone: 'America/New_York', validCodes });
+  assert.equal(urlCtx.from, 'CLP');
+  assert.equal(urlCtx.to, 'VES');
+  assert.equal(urlCtx.source, 'url');
+  assert.equal(urlCtx.showVeStrip, true);
 });
 
 test('computeVeSpread calcula brecha BCV vs mercado y maneja paridad o datos incompletos', () => {

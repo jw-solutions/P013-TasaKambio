@@ -1,0 +1,109 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "RateCents — Guías y Corredores Cambiarios",
+  "home_page_url": "https://ratecents.jw-solutions.com/",
+  "feed_url": "https://ratecents.jw-solutions.com/feed.json",
+  "language": "es",
+  "items": [
+    {
+      "id": "https://ratecents.jw-solutions.com/posts/estandarizar-codigo-dax-sql-python-equipos/",
+      "url": "https://ratecents.jw-solutions.com/posts/estandarizar-codigo-dax-sql-python-equipos/",
+      "title": "Por que estandarizar codigo DAX, SQL y Python acelera los reportes financieros y de BI",
+      "summary": "Buenas practicas para limpiar, formatear y documentar consultas y scripts analiticos en equipos que procesan indicadores economicos.",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Calidad de Codigo"
+      ],
+      "language": "es"
+    },
+    {
+      "id": "https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/",
+      "url": "https://ratecents.jw-solutions.com/posts/control-flujo-multimoneda-pymes/",
+      "title": "Como estructurar el control de flujo multimoneda en PYMEs sin sobrecargar planillas",
+      "summary": "Guia practica para normalizar operaciones en VES, USD, EUR y divisas regionales con trazabilidad de tasa y reportes accionables.",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Business Intelligence"
+      ],
+      "language": "es"
+    },
+    {
+      "id": "https://ratecents.jw-solutions.com/pares/usd-a-ves/",
+      "url": "https://ratecents.jw-solutions.com/pares/usd-a-ves/",
+      "title": "Convertir USD a VES — RateCents",
+      "summary": "Tabla de referencia rápida y calculadora bidireccional para Dólar estadounidense (USD) a Bolívar venezolano (VES).",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Corredores",
+        "USD",
+        "VES"
+      ],
+      "language": "es"
+    },
+    {
+      "id": "https://ratecents.jw-solutions.com/pares/ves-a-usd/",
+      "url": "https://ratecents.jw-solutions.com/pares/ves-a-usd/",
+      "title": "Convertir VES a USD — RateCents",
+      "summary": "Tabla de referencia rápida y calculadora bidireccional para Bolívar venezolano (VES) a Dólar estadounidense (USD).",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Corredores",
+        "VES",
+        "USD"
+      ],
+      "language": "es"
+    },
+    {
+      "id": "https://ratecents.jw-solutions.com/pares/eur-a-ves/",
+      "url": "https://ratecents.jw-solutions.com/pares/eur-a-ves/",
+      "title": "Convertir EUR a VES — RateCents",
+      "summary": "Tabla de referencia rápida y calculadora bidireccional para Euro (EUR) a Bolívar venezolano (VES).",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Corredores",
+        "EUR",
+        "VES"
+      ],
+      "language": "es"
+    },
+    {
+      "id": "https://ratecents.jw-solutions.com/pares/ves-a-eur/",
+      "url": "https://ratecents.jw-solutions.com/pares/ves-a-eur/",
+      "title": "Convertir VES a EUR — RateCents",
+      "summary": "Tabla de referencia rápida y calculadora bidireccional para Bolívar venezolano (VES) a Euro (EUR).",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Corredores",
+        "VES",
+        "EUR"
+      ],
+      "language": "es"
+    },
+    {
+      "id": "https://ratecents.jw-solutions.com/pares/cop-a-ves/",
+      "url": "https://ratecents.jw-solutions.com/pares/cop-a-ves/",
+      "title": "Convertir COP a VES — RateCents",
+      "summary": "Tabla de referencia rápida y calculadora bidireccional para Peso colombiano (COP) a Bolívar venezolano (VES).",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Corredores",
+        "COP",
+        "VES"
+      ],
+      "language": "es"
+    },
+    {
+      "id": "https://ratecents.jw-solutions.com/pares/ves-a-cop/",
+      "url": "https://ratecents.jw-solutions.com/pares/ves-a-cop/",
+      "title": "Convertir VES a COP — RateCents",
+      "summary": "Tabla de referencia rápida y calculadora bidireccional para Bolívar venezolano (VES) a Peso colombiano (COP).",
+      "date_published": "2026-11-29T14:00:00Z",
+      "tags": [
+        "Corredores",
+        "VES",
+        "COP"
+      ],
+      "language": "es"
+    }
+  ]
+}
