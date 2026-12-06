@@ -17,7 +17,7 @@ export function initProFunnel(cfg, { getSummaryText = null } = {}) {
   const statusEl = document.getElementById('rc-pro-status');
   const trialBtn = document.getElementById('rc-start-trial-btn');
   const checkoutBtn = document.getElementById('rc-pass-checkout-btn');
-  const copyBtn = document.getElementById('rc-copy-summary-btn');
+  const copyBtn = document.getElementById('rc-pro-copy-summary-btn');
   const passButtons = Array.from(document.querySelectorAll('[data-pass-choice]'));
 
   let selectedPass = '30d';

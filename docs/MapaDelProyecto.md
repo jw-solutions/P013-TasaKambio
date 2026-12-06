@@ -1,6 +1,6 @@
 # Mapa del Proyecto — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 4 v2.1 — Cierre técnico)  
+**Última actualización:** 2026-12-05 (Ola 5A — UX 1-toque, Brecha %, Semáforo de volatilidad y SVG interactivo)  
 **Regla de gobierno:** Consultar este mapa antes de crear, mover, modificar o eliminar cualquier archivo para evaluar su radio de impacto.
 
 ---
@@ -14,8 +14,8 @@
 | `CLAUDE.md` | Gobierno / Espejo | Fuente de verdad técnica local del proyecto (espejo de `TRAE.md`). | `docs/*`, `site.config.json` | Sesiones Claude Code / Antigravity |
 | `TRAE.md` | Gobierno / Espejo | Fuente de verdad técnica local del proyecto (espejo de `CLAUDE.md`). | `docs/*`, `site.config.json` | Sesiones TRAE / Antigravity |
 | `site.config.json` | Configuración | Configuración maestra desacoplada (marca, dominio, mercados, caché TTL, proyección, exclusiones y enlaces de red). | — | `src/config/site-config.js`, `scripts/build-posts.js`, `tests/*` |
-| `index.html` | UI / Frontend | Pantalla principal MVP: calculadora bidireccional multi-país, tasas VE, resumen de tendencia y footer de red. | `src/styles/main.css`, `src/js/app.js` | Usuarios finales, `tests/test_mvp_compliance.py` |
-| `proyeccion.html` | UI / Frontend | Vista dedicada de Historial y Proyección a Fecha Futura `X` con 3 escenarios, narrativa separada y disclaimer. | `src/styles/main.css`, `src/js/projection-page.js` | Usuarios finales, `tests/test_mvp_compliance.py` |
+| `index.html` | UI / Frontend | Pantalla principal MVP: calculadora bidireccional multi-país, chips 1-toque (`10/20/50/100/500`), copiar resumen, píldora de brecha `VES` (%), tasas VE, resumen de tendencia y footer de red. | `src/styles/*`, `src/js/app.js` | Usuarios finales, `tests/test_mvp_compliance.py` |
+| `proyeccion.html` | UI / Frontend | Vista dedicada de Historial y Proyección a Fecha Futura `X` con semáforo de volatilidad AAA, gráfico SVG interactivo, 3 escenarios, narrativa separada y disclaimer. | `src/styles/*`, `src/js/projection-page.js` | Usuarios finales, `tests/test_mvp_compliance.py` |
 | `src/styles/tokens.css` | UI / Estilos | Tokens cromáticos oficiales RateCents v2.0 (`¢ ·` oscuro/esmeralda/plata + `[data-theme="light"]`, WCAG 2.2 AAA). | — | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/styles/base.css` | UI / Estilos | Reset accesible, `[hidden] { display: none !important; }`, `.nav-user-badge:empty`, `:focus-visible` y `tabular-nums`. | `tokens.css` | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/styles/components.css` | UI / Estilos | Componentes de calculadora, tarjetas, tablas, gráficos SVG, modales `<dialog>` y footer `+ jw-solutions` (`1×4`). | `tokens.css`, `base.css` | `index.html`, `proyeccion.html`, `post.template.html` |
@@ -30,11 +30,11 @@
 | `data/i18n/{en,pt-BR,pt-PT,fr,de,it}.json` | Contenido / i18n | 6 diccionarios *lazy* bajo demanda (`< 86 KB`/idioma) con paridad 1:1 de claves respecto a `BASE_ES`. | — | `src/js/i18n.js`, `tests/*` |
 | `src/config/site-config.js` | Configuración / Core | Carga y valida `site.config.json`; filtra monedas activas y enlaces seguros (bloquea `P014-SeguBot` y `P013` inactivo). | `site.config.json` | `app.js`, `projection-page.js`, `network-footer.js`, `tests/engines.test.mjs` |
 | `src/js/cache-manager.js` | Datos / Caché | Gestor de caché cliente con TTL, `stale-while-revalidate` y throttling de consultas espaciadas. | — | `rates-service.js`, `tests/engines.test.mjs` |
-| `src/js/rates-service.js` | Datos / Servicios | Adaptador de fuentes de tasas (`ve.dolarapi.com/v1` + referencia global) con timeout, caché TTL y fallback determinista. | `cache-manager.js`, `projection-engine.js` | `app.js`, `projection-page.js` |
+| `src/js/rates-service.js` | Datos / Servicios | Adaptador de fuentes de tasas (`ve.dolarapi.com/v1` + referencia global) con timeout, caché TTL, cálculo `computeVeSpread()` (`BCV` vs. mercado) y fallback determinista. | `cache-manager.js`, `projection-engine.js` | `app.js`, `projection-page.js`, `tests/engines.test.mjs` |
 | `src/js/calculator-engine.js` | Lógica / Motor | Motor puro de conversión bidireccional multi-país y parser numérico `es-VE`. | — | `app.js`, `projection-page.js`, `tests/engines.test.mjs` |
-| `src/js/projection-engine.js` | Lógica / Motor | Motor matemático determinista $O(n)$ para análisis histórico y proyección a fecha `X` (3 escenarios). | — | `app.js`, `projection-page.js`, `rates-service.js`, `tests/engines.test.mjs` |
+| `src/js/projection-engine.js` | Lógica / Motor | Motor matemático determinista $O(n)$ para análisis histórico, `classifyVolatility()` (`low/moderate/high`) y proyección a fecha `X` (3 escenarios). | — | `app.js`, `projection-page.js`, `rates-service.js`, `tests/engines.test.mjs` |
 | `src/js/projection-narrative.js` | Lógica / Narrativa | Capa separada de explicación narrativa local + contrato JSON inter-IA opcional + disclaimer obligatorio. | — | `app.js`, `projection-page.js`, `tests/engines.test.mjs` |
-| `src/js/svg-chart.js` | UI / Visualización | Renderizador SVG accesible con `createElementNS` (0 `innerHTML`, 0 `style` inline). | — | `app.js`, `projection-page.js` |
+| `src/js/svg-chart.js` | UI / Visualización | Renderizador SVG interactivo y accesible con `dom-safe.js`, nodos enfocables por teclado (`tabindex="0"`) y panel `.chart-readout` (0 `innerHTML`, 0 `style` inline). | `dom-safe.js` | `app.js`, `projection-page.js`, `tests/test_mvp_compliance.py` |
 | `src/js/network-footer.js` | UI / Ecosistema | Renderiza pie de página `Explore More jw-solutions` sin `P014-SeguBot` ni enlace activo a `P013`. | `site-config.js` | `app.js`, `projection-page.js` |
 | `src/js/app.js` | UI / Controlador | Orquestador de `index.html`. | `site-config.js`, `rates-service.js`, `calculator-engine.js`, `projection-engine.js`, `projection-narrative.js`, `svg-chart.js`, `network-footer.js` | `index.html` |
 | `src/js/projection-page.js` | UI / Controlador | Orquestador de `proyeccion.html`. | `site-config.js`, `rates-service.js`, `calculator-engine.js`, `projection-engine.js`, `projection-narrative.js`, `svg-chart.js`, `network-footer.js` | `proyeccion.html` |

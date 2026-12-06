@@ -382,6 +382,35 @@ class TestRateCentsComplianceV21(unittest.TestCase):
                 resolved = (html_path.parent / clean_target).resolve()
                 self.assertTrue(resolved.exists(), f"Ruta local rota '{target}' en {html_path}")
 
+    def test_ola5a_ux_chips_copy_spread_volatility_and_svg_interactive(self) -> None:
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        proj_html = (ROOT / "proyeccion.html").read_text(encoding="utf-8")
+        svg_js = (ROOT / "src" / "js" / "svg-chart.js").read_text(encoding="utf-8")
+
+        # 1) Chips de montos rapidos (10, 20, 50, 100, 500) en grupo accesible
+        self.assertIn('class="quick-amounts" role="group"', index_html)
+        for amount in ["10", "20", "50", "100", "500"]:
+            self.assertIn(f'data-quick-amount="{amount}"', index_html)
+
+        # 2) Boton directo Copiar resumen y region aria-live en portada
+        self.assertIn('id="rc-copy-summary-btn"', index_html)
+        self.assertIn('id="calc-copy-status"', index_html)
+        self.assertIn('aria-live="polite"', index_html)
+
+        # 3) Pildora contextual de brecha cambiaria (oculta por defecto con hidden)
+        self.assertRegex(index_html, r'<span\s+id="calc-spread-pill"[^>]*\bhidden\b')
+
+        # 4) Cero IDs duplicados en index.html y proyeccion.html
+        for name, html in [("index.html", index_html), ("proyeccion.html", proj_html)]:
+            ids = re.findall(r'\bid="([^"]+)"', html)
+            self.assertEqual(len(ids), len(set(ids)), f"IDs duplicados detectados en {name}")
+
+        # 5) Semaforo de volatilidad en proyeccion.html e interactividad accesible en svg-chart.js
+        self.assertIn('id="proj-volatility-badge"', proj_html)
+        self.assertIn("tabindex: '0'", svg_js)
+        self.assertIn("chart-readout", svg_js)
+        self.assertIn("aria-label", svg_js)
+
     def test_documentary_triad_exists(self) -> None:
         for rel in [
             "docs/PlanDeTrabajo.md",

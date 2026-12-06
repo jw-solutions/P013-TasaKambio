@@ -129,5 +129,19 @@
   "pro.statusOfflineFallback": "API offline ou sem sessão ativa: você continua no Plano Básico ($0) local sem interrupções.",
   "pro.statusActivePlan": "Seu acesso RateCents Pro está ativo e sincronizado.",
   "pro.copyOk": "Resumo copiado para a área de transferência.",
-  "pro.copyFail": "Não foi possível copiar automaticamente."
+  "pro.copyFail": "Não foi possível copiar automaticamente.",
+  "calc.quickAmountsAria": "Valores rápidos",
+  "calc.copySummaryBtn": "Copiar resumo",
+  "calc.copyOk": "Resumo copiado para a área de transferência.",
+  "calc.copyFail": "Não foi possível copiar automaticamente.",
+  "calc.copySummaryTemplate": "{amount} {from} → {converted} {to} | Taxa aplicada: 1 {from} = {rate} {to} | {source} · {time} | {domain}",
+  "calc.spreadPill": "Diferencial BCV vs. mercado: {sign}{pct} %",
+  "proj.vol.low": "Estável · Volatilidade diária {daily} % (anualizada {annual} %)",
+  "proj.vol.moderate": "Volatilidade Moderada · Volatilidade diária {daily} % (anualizada {annual} %)",
+  "proj.vol.high": "Alta Volatilidade · Volatilidade diária {daily} % (anualizada {annual} %)",
+  "chart.hint": "Passe o cursor ou foque um ponto do gráfico para ver data e valores exatos.",
+  "chart.historyPoint": "{date} · Referência observada: {rate} VES",
+  "chart.projPoint": "{date} (+{days}d) · Conservador: {conservative} | Base: {base} | Otimista: {optimistic} VES",
+  "chart.pointAriaHistory": "Dado histórico {date}: {rate} VES",
+  "chart.pointAriaProj": "Projeção {date} (+{days} dias): Conservador {conservative}, Base {base}, Otimista {optimistic} VES"
 }

@@ -150,7 +150,21 @@ export const BASE_ES = Object.freeze({
   'pro.statusOfflineFallback': 'API sin conexión o sin sesión activa: sigues operando en Plan Básico ($0) local sin interrupciones.',
   'pro.statusActivePlan': 'Tu acceso RateCents Pro está activo y sincronizado.',
   'pro.copyOk': 'Resumen copiado al portapapeles.',
-  'pro.copyFail': 'No se pudo copiar automáticamente.'
+  'pro.copyFail': 'No se pudo copiar automáticamente.',
+  'calc.quickAmountsAria': 'Montos rápidos',
+  'calc.copySummaryBtn': 'Copiar resumen',
+  'calc.copyOk': 'Resumen copiado al portapapeles.',
+  'calc.copyFail': 'No se pudo copiar automáticamente.',
+  'calc.copySummaryTemplate': '{amount} {from} → {converted} {to} | Tasa aplicada: 1 {from} = {rate} {to} | {source} · {time} | {domain}',
+  'calc.spreadPill': 'Brecha BCV vs. mercado: {sign}{pct} %',
+  'proj.vol.low': 'Estable · Volatilidad diaria {daily} % (anualizada {annual} %)',
+  'proj.vol.moderate': 'Volatilidad Moderada · Volatilidad diaria {daily} % (anualizada {annual} %)',
+  'proj.vol.high': 'Alta Volatilidad · Volatilidad diaria {daily} % (anualizada {annual} %)',
+  'chart.hint': 'Pasa el puntero o enfoca un punto del gráfico para ver fecha y valores exactos.',
+  'chart.historyPoint': '{date} · Referencia observada: {rate} VES',
+  'chart.projPoint': '{date} (+{days}d) · Conservador: {conservative} | Base: {base} | Optimista: {optimistic} VES',
+  'chart.pointAriaHistory': 'Dato histórico {date}: {rate} VES',
+  'chart.pointAriaProj': 'Proyección {date} (+{days} días): Conservador {conservative}, Base {base}, Optimista {optimistic} VES'
 });
 
 const dictCache = new Map([['es', BASE_ES]]);

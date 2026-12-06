@@ -129,5 +129,19 @@
   "pro.statusOfflineFallback": "API offline oder keine aktive Sitzung: Sie nutzen den Basis-Plan ($0) lokal ohne Unterbrechung weiter.",
   "pro.statusActivePlan": "Ihr RateCents Pro-Zugang ist aktiv und synchronisiert.",
   "pro.copyOk": "Zusammenfassung in die Zwischenablage kopiert.",
-  "pro.copyFail": "Automatisches Kopieren fehlgeschlagen."
+  "pro.copyFail": "Automatisches Kopieren fehlgeschlagen.",
+  "calc.quickAmountsAria": "Schnellbeträge",
+  "calc.copySummaryBtn": "Zusammenfassung kopieren",
+  "calc.copyOk": "Zusammenfassung in die Zwischenablage kopiert.",
+  "calc.copyFail": "Automatisches Kopieren fehlgeschlagen.",
+  "calc.copySummaryTemplate": "{amount} {from} → {converted} {to} | Angewandter Kurs: 1 {from} = {rate} {to} | {source} · {time} | {domain}",
+  "calc.spreadPill": "BCV- vs. Markt-Spread: {sign}{pct} %",
+  "proj.vol.low": "Stabil · Tägliche Volatilität {daily} % (annualisiert {annual} %)",
+  "proj.vol.moderate": "Moderate Volatilität · Tägliche Volatilität {daily} % (annualisiert {annual} %)",
+  "proj.vol.high": "Hohe Volatilität · Tägliche Volatilität {daily} % (annualisiert {annual} %)",
+  "chart.hint": "Bewegen Sie den Zeiger über einen Punkt oder fokussieren Sie ihn für genaue Werte.",
+  "chart.historyPoint": "{date} · Beobachtete Referenz: {rate} VES",
+  "chart.projPoint": "{date} (+{days}T) · Konservativ: {conservative} | Basis: {base} | Optimistisch: {optimistic} VES",
+  "chart.pointAriaHistory": "Historischer Punkt {date}: {rate} VES",
+  "chart.pointAriaProj": "Prognose {date} (+{days} Tage): Konservativ {conservative}, Basis {base}, Optimistisch {optimistic} VES"
 }

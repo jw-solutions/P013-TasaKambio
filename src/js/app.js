@@ -5,7 +5,7 @@
  */
 
 import { loadBrowserSiteConfig, getActiveCurrencies } from '../config/site-config.js';
-import { RatesService, buildBaselineHistory } from './rates-service.js';
+import { RatesService, buildBaselineHistory, computeVeSpread } from './rates-service.js';
 import { parseAmount, buildUsdBaseTable, convertCurrency, formatMoney } from './calculator-engine.js';
 import { addDaysIso, projectToTargetDate } from './projection-engine.js';
 import { buildDeterministicNarrative } from './projection-narrative.js';
@@ -17,6 +17,7 @@ import { initUiShell } from './ui-shell.js';
 import { initDisclosures } from './disclosure.js';
 import { initI18n, t, getIntlLocale } from './i18n.js';
 import { initProFunnel } from './pro-funnel.js';
+import { copyToClipboard } from './modal-dialog.js';
 
 function formatDateTime(iso, locale) {
   const date = iso ? new Date(iso) : new Date();
@@ -45,6 +46,10 @@ async function initHome() {
   const resultMain = document.getElementById('calc-result-main');
   const resultRate = document.getElementById('calc-result-rate');
   const resultUpdated = document.getElementById('calc-result-updated');
+  const spreadPill = document.getElementById('calc-spread-pill');
+  const copySummaryBtn = document.getElementById('rc-copy-summary-btn');
+  const copyStatusEl = document.getElementById('calc-copy-status');
+  const quickChips = Array.from(document.querySelectorAll('.quick-chip[data-quick-amount]'));
   const statusBadge = document.getElementById('rates-status');
   const veCardsGrid = document.getElementById('ve-rates-grid');
   const summaryChart = document.getElementById('home-trend-chart');
@@ -88,6 +93,36 @@ async function initHome() {
   let snapshot = null;
   let lastStatusKey = 'status.init';
   let lastStatusVars = {};
+  let lastSummaryPayload = '';
+
+  function syncQuickChips(rawValue) {
+    const parsed = parseAmount(cleanInput(rawValue, { rejectOverflow: true }) || '');
+    for (const chip of quickChips) {
+      const chipVal = Number(chip.dataset.quickAmount);
+      const active = parsed !== null && Number.isFinite(chipVal) && Math.abs(parsed - chipVal) < 1e-9;
+      chip.classList.toggle('is-active', active);
+      chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function renderSpreadPill(fromCode, toCode, locale) {
+    if (!spreadPill) return;
+    const involvesVes = fromCode === 'VES' || toCode === 'VES';
+    const spread = involvesVes && snapshot ? computeVeSpread(snapshot.veRates) : null;
+    if (!spread) {
+      spreadPill.hidden = true;
+      spreadPill.textContent = '';
+      delete spreadPill.dataset.direction;
+      return;
+    }
+    const sign = spread.spreadPct > 0 ? '+' : '';
+    spreadPill.dataset.direction = spread.direction;
+    spreadPill.textContent = t('calc.spreadPill', {
+      sign,
+      pct: formatMoney(spread.spreadPct, 2, locale)
+    });
+    spreadPill.hidden = false;
+  }
 
   function setStatus(state, key, vars = {}) {
     lastStatusKey = key;
@@ -120,9 +155,12 @@ async function initHome() {
     const locale = getIntlLocale();
     const safeRaw = cleanInput(amountInput.value, { rejectOverflow: true });
     const rawAmt = safeRaw === null ? null : parseAmount(safeRaw);
+    syncQuickChips(amountInput.value);
     if (rawAmt === null) {
       resultMain.textContent = t('calc.invalidAmount');
       resultRate.textContent = '—';
+      lastSummaryPayload = '';
+      renderSpreadPill(fromSelect.value, toSelect.value, locale);
       return;
     }
 
@@ -138,19 +176,34 @@ async function initHome() {
     const srcTo = snapshot.currencySources?.[conv.to] || 'fallback';
     const usesFallback = srcFrom === 'fallback' || srcTo === 'fallback';
     const sourceTag = usesFallback ? t('source.fallback') : t('source.live');
+    const formattedTime = formatDateTime(snapshot.updatedAt, locale);
+    const formattedAmount = formatMoney(rawAmt, 2, locale);
+    const formattedConverted = formatMoney(conv.converted, 2, locale);
+    const formattedRate = formatMoney(conv.effectiveRate, 4, locale);
 
-    resultMain.textContent = `${formatMoney(conv.converted, 2, locale)} ${conv.to}`;
+    resultMain.textContent = `${formattedConverted} ${conv.to}`;
     resultRate.textContent = t('calc.appliedRate', {
       from: conv.from,
       to: conv.to,
-      rate: formatMoney(conv.effectiveRate, 4, locale),
+      rate: formattedRate,
       inverse: formatMoney(conv.inverseRate, 4, locale)
     });
     resultUpdated.textContent = t('calc.updatedLine', {
-      time: formatDateTime(snapshot.updatedAt, locale),
+      time: formattedTime,
       source: sourceTag,
       cache: snapshot.cacheStatus
     });
+    lastSummaryPayload = t('calc.copySummaryTemplate', {
+      amount: formattedAmount,
+      from: conv.from,
+      converted: formattedConverted,
+      to: conv.to,
+      rate: formattedRate,
+      source: sourceTag,
+      time: formattedTime,
+      domain: cfg.brand.domain
+    });
+    renderSpreadPill(conv.from, conv.to, locale);
   }
 
   function renderHomeTrendSummary() {
@@ -175,7 +228,9 @@ async function initHome() {
     renderTrendChart(summaryChart, {
       history,
       projection,
-      ariaLabel: t('trend.chartAria', { days: cfg.projection.defaultHorizonDays })
+      ariaLabel: t('trend.chartAria', { days: cfg.projection.defaultHorizonDays }),
+      locale: getIntlLocale(),
+      translate: t
     });
 
     clearNode(summaryMetrics);
@@ -224,6 +279,23 @@ async function initHome() {
     toSelect.value = prevFrom;
     renderConversion();
   });
+
+  for (const chip of quickChips) {
+    chip.addEventListener('click', () => {
+      const val = chip.dataset.quickAmount;
+      if (!val) return;
+      amountInput.value = val;
+      if (copyStatusEl) copyStatusEl.textContent = '';
+      renderConversion();
+    });
+  }
+
+  if (copySummaryBtn) {
+    copySummaryBtn.addEventListener('click', async () => {
+      const textToCopy = lastSummaryPayload || `${resultMain.textContent} | ${resultRate.textContent} | ${cfg.brand.domain}`;
+      await copyToClipboard(textToCopy, copyStatusEl, t('calc.copyOk'), t('calc.copyFail'));
+    });
+  }
 
   refreshBtn.addEventListener('click', () => {
     refreshRates(true);

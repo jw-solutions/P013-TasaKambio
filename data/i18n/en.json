@@ -129,5 +129,19 @@
   "pro.statusOfflineFallback": "API offline or no active session: continuing locally on Basic Plan ($0) without interruption.",
   "pro.statusActivePlan": "Your RateCents Pro access is active and synced.",
   "pro.copyOk": "Summary copied to clipboard.",
-  "pro.copyFail": "Could not copy automatically."
+  "pro.copyFail": "Could not copy automatically.",
+  "calc.quickAmountsAria": "Quick amounts",
+  "calc.copySummaryBtn": "Copy summary",
+  "calc.copyOk": "Summary copied to clipboard.",
+  "calc.copyFail": "Could not copy automatically.",
+  "calc.copySummaryTemplate": "{amount} {from} → {converted} {to} | Applied rate: 1 {from} = {rate} {to} | {source} · {time} | {domain}",
+  "calc.spreadPill": "BCV vs. market spread: {sign}{pct}%",
+  "proj.vol.low": "Stable · Daily volatility {daily}% (annualized {annual}%)",
+  "proj.vol.moderate": "Moderate Volatility · Daily volatility {daily}% (annualized {annual}%)",
+  "proj.vol.high": "High Volatility · Daily volatility {daily}% (annualized {annual}%)",
+  "chart.hint": "Hover or focus any chart point to inspect exact date and values.",
+  "chart.historyPoint": "{date} · Observed reference: {rate} VES",
+  "chart.projPoint": "{date} (+{days}d) · Conservative: {conservative} | Base: {base} | Optimistic: {optimistic} VES",
+  "chart.pointAriaHistory": "Historical point {date}: {rate} VES",
+  "chart.pointAriaProj": "Projection {date} (+{days} days): Conservative {conservative}, Base {base}, Optimistic {optimistic} VES"
 }

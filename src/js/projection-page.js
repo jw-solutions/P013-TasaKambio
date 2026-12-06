@@ -26,6 +26,7 @@ async function initProjectionPage() {
   const dateInput = document.getElementById('proj-target-date');
   const errorBox = document.getElementById('proj-error');
   const chartBox = document.getElementById('proj-chart');
+  const volatilityBadge = document.getElementById('proj-volatility-badge');
   const scenariosBox = document.getElementById('proj-scenarios');
   const checkpointsBody = document.getElementById('proj-checkpoints-body');
   const narrativeHeadline = document.getElementById('proj-narrative-headline');
@@ -89,8 +90,19 @@ async function initProjectionPage() {
       renderTrendChart(chartBox, {
         history,
         projection: result,
-        ariaLabel: t('proj.chartAria', { date: result.targetDate })
+        ariaLabel: t('proj.chartAria', { date: result.targetDate }),
+        locale,
+        translate: t
       });
+
+      if (volatilityBadge) {
+        const volLevel = result.volatilityLevel || 'low';
+        volatilityBadge.dataset.level = volLevel;
+        volatilityBadge.textContent = t(`proj.vol.${volLevel}`, {
+          daily: formatMoney(result.dailyVolatilityPct, 2, locale),
+          annual: formatMoney(result.annualizedVolatilityPct, 1, locale)
+        });
+      }
 
       clearNode(scenariosBox);
       const sign = result.baseChangePct >= 0 ? '+' : '';

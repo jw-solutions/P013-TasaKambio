@@ -21,6 +21,24 @@ function toUtcMidnightMs(isoDate) {
   return ms;
 }
 
+const TRADING_DAYS_PER_YEAR = 252;
+
+/**
+ * Clasifica la volatilidad diaria observada en un nivel discreto sin texto narrativo.
+ * Umbrales diarios: low (< 0.4%), moderate (0.4% a < 1.2%), high (>= 1.2%).
+ */
+export function classifyVolatility(dailyVolatility) {
+  const safeVol = Number.isFinite(dailyVolatility) && dailyVolatility >= 0 ? dailyVolatility : 0;
+  let level = 'low';
+  if (safeVol >= 0.012) level = 'high';
+  else if (safeVol >= 0.004) level = 'moderate';
+  return {
+    level,
+    dailyPct: Number((safeVol * 100).toFixed(3)),
+    annualizedPct: Number((safeVol * Math.sqrt(TRADING_DAYS_PER_YEAR) * 100).toFixed(2))
+  };
+}
+
 export function addDaysIso(isoDate, days) {
   const baseMs = toUtcMidnightMs(isoDate);
   const next = new Date(baseMs + days * MS_PER_DAY);
@@ -70,6 +88,8 @@ export function analyzeHistory(series) {
   if (meanDailyLogReturn > 0.0003) trendDirection = 'upward';
   else if (meanDailyLogReturn < -0.0003) trendDirection = 'downward';
 
+  const volMeta = classifyVolatility(dailyVolatility);
+
   return {
     ordered,
     observations: ordered.length,
@@ -81,6 +101,8 @@ export function analyzeHistory(series) {
     totalChangePct,
     meanDailyLogReturn,
     dailyVolatility,
+    volatilityLevel: volMeta.level,
+    annualizedVolatilityPct: volMeta.annualizedPct,
     trendDirection
   };
 }
@@ -142,7 +164,9 @@ export function projectToTargetDate({
     trendDirection: stats.trendDirection,
     historicalWindowDays: stats.observations,
     historicalChangePct: Number(stats.totalChangePct.toFixed(2)),
+    volatilityLevel: stats.volatilityLevel,
     dailyVolatilityPct: Number((stats.dailyVolatility * 100).toFixed(3)),
+    annualizedVolatilityPct: stats.annualizedVolatilityPct,
     bandSpreadLog: Number(bandSpread.toFixed(4)),
     scenarios: {
       conservative: finalPoint.conservative,

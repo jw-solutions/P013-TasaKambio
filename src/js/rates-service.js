@@ -23,6 +23,29 @@ async function fetchJsonWithTimeout(url, timeoutMs, fetchFn = fetch) {
   }
 }
 
+/**
+ * Calcula el diferencial porcentual entre la referencia oficial (BCV) y la referencia de mercado (P2P).
+ * Formula: ((mercado - bcv) / bcv) * 100. Devuelve null si faltan referencias validas.
+ */
+export function computeVeSpread(veRates) {
+  const bcv = Number(veRates?.bcv?.value);
+  const market = Number(veRates?.p2p?.value);
+  if (!Number.isFinite(bcv) || bcv <= 0 || !Number.isFinite(market) || market <= 0) {
+    return null;
+  }
+  const spreadAbs = Number((market - bcv).toFixed(4));
+  const spreadPct = Number((((market - bcv) / bcv) * 100).toFixed(2));
+  const direction = spreadPct > 0 ? 'above' : spreadPct < 0 ? 'below' : 'parity';
+  return {
+    bcv,
+    market,
+    spreadAbs,
+    spreadPct,
+    direction,
+    live: Boolean(veRates?.bcv?.live && veRates?.p2p?.live)
+  };
+}
+
 export function buildFallbackSnapshot(cfg, nowIso = new Date().toISOString()) {
   const veRates = {};
   for (const ref of cfg.markets.veReferences) {
@@ -46,6 +69,7 @@ export function buildFallbackSnapshot(cfg, nowIso = new Date().toISOString()) {
     sourceState: 'fallback',
     updatedAt: nowIso,
     veRates,
+    veSpread: computeVeSpread(veRates),
     usdRates,
     currencySources
   };
@@ -178,6 +202,7 @@ export class RatesService {
 
     base.sourceState = 'live';
     base.updatedAt = base.veRates.bcv.updatedAt || nowIso;
+    base.veSpread = computeVeSpread(base.veRates);
     return base;
   }
 }

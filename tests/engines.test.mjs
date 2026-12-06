@@ -10,7 +10,7 @@ import {
   resolvePostsOutputDir
 } from '../src/config/site-config.js';
 import { CacheManager } from '../src/js/cache-manager.js';
-import { RatesService } from '../src/js/rates-service.js';
+import { RatesService, computeVeSpread } from '../src/js/rates-service.js';
 import { parseAmount, buildUsdBaseTable, convertCurrency, formatMoney } from '../src/js/calculator-engine.js';
 import { cleanInput, MAX_INPUT_BYTES_UTF8, utf8ByteLength } from '../src/js/dom-safe.js';
 import { resolveLang, normalizeLang, BASE_ES, SUPPORTED_LANGS, t } from '../src/js/i18n.js';
@@ -21,7 +21,7 @@ import {
   hasCsrfTokenInMemory,
   resetCsrfTokenInMemory
 } from '../src/js/api-client.js';
-import { analyzeHistory, projectToTargetDate, addDaysIso } from '../src/js/projection-engine.js';
+import { analyzeHistory, projectToTargetDate, addDaysIso, classifyVolatility } from '../src/js/projection-engine.js';
 import { buildDeterministicNarrative, buildAiNarrativePayload } from '../src/js/projection-narrative.js';
 
 const siteConfig = JSON.parse(fs.readFileSync(new URL('../site.config.json', import.meta.url), 'utf8'));
@@ -122,6 +122,10 @@ test('cache-manager y rates-service degradan limpiamente ante TTL expirado, thro
   assert.equal(snap1.sourceState, 'live');
   assert.equal(snap1.veRates.bcv.value, 56.2);
   assert.equal(snap1.currencySources.COP, 'live');
+  assert.ok(snap1.veSpread);
+  assert.equal(snap1.veSpread.spreadPct, 15.3);
+  assert.equal(snap1.veSpread.direction, 'above');
+  assert.equal(snap1.veSpread.live, true);
   const callsAfterFirst = fetchCalls;
 
   // 2) Dentro del TTL -> fresh-cache (sin llamar a red)
@@ -300,4 +304,64 @@ test('api-client usa credentials:include, CSRF solo en memoria y degrada offline
 
   await assert.rejects(() => createPassCheckout(siteConfig, '7d', { fetchFn: okFetch }));
   resetCsrfTokenInMemory();
+});
+
+test('computeVeSpread calcula brecha BCV vs mercado y maneja paridad o datos incompletos', () => {
+  const positive = computeVeSpread({
+    bcv: { value: 50, live: true },
+    p2p: { value: 57.5, live: true }
+  });
+  assert.equal(positive.spreadPct, 15);
+  assert.equal(positive.spreadAbs, 7.5);
+  assert.equal(positive.direction, 'above');
+  assert.equal(positive.live, true);
+
+  const parity = computeVeSpread({
+    bcv: { value: 60, live: true },
+    p2p: { value: 60, live: false }
+  });
+  assert.equal(parity.spreadPct, 0);
+  assert.equal(parity.direction, 'parity');
+  assert.equal(parity.live, false);
+
+  const below = computeVeSpread({
+    bcv: { value: 100, live: true },
+    p2p: { value: 95, live: true }
+  });
+  assert.equal(below.spreadPct, -5);
+  assert.equal(below.direction, 'below');
+
+  assert.equal(computeVeSpread({ bcv: { value: 0 }, p2p: { value: 60 } }), null);
+  assert.equal(computeVeSpread(null), null);
+});
+
+test('projection-engine clasifica volatilityLevel (low/moderate/high) y expone anualizada sin narrativa', () => {
+  assert.equal(classifyVolatility(0.001).level, 'low');
+  assert.equal(classifyVolatility(0.007).level, 'moderate');
+  assert.equal(classifyVolatility(0.02).level, 'high');
+
+  const start = '2026-11-01';
+  const lowSeries = Array.from({ length: 15 }, (_, idx) => ({
+    date: addDaysIso(start, idx),
+    rate: Number((50 + idx * 0.05).toFixed(4))
+  }));
+  const modSeries = Array.from({ length: 15 }, (_, idx) => ({
+    date: addDaysIso(start, idx),
+    rate: Number((50 * (idx % 2 === 0 ? 1.0 : 1.007)).toFixed(4))
+  }));
+  const highSeries = Array.from({ length: 15 }, (_, idx) => ({
+    date: addDaysIso(start, idx),
+    rate: Number((50 * (idx % 2 === 0 ? 1.0 : 1.03)).toFixed(4))
+  }));
+
+  const projLow = projectToTargetDate({ series: lowSeries, targetDate: addDaysIso(start, 25) });
+  const projMod = projectToTargetDate({ series: modSeries, targetDate: addDaysIso(start, 25) });
+  const projHigh = projectToTargetDate({ series: highSeries, targetDate: addDaysIso(start, 25) });
+
+  assert.equal(projLow.volatilityLevel, 'low');
+  assert.equal(projMod.volatilityLevel, 'moderate');
+  assert.equal(projHigh.volatilityLevel, 'high');
+  assert.ok(projLow.annualizedVolatilityPct < projMod.annualizedVolatilityPct);
+  assert.ok(projMod.annualizedVolatilityPct < projHigh.annualizedVolatilityPct);
+  assert.equal('volatilityLabel' in projHigh, false);
 });

@@ -129,5 +129,19 @@
   "pro.statusOfflineFallback": "API offline o nessuna sessione attiva: continui in Piano Base ($0) locale senza interruzioni.",
   "pro.statusActivePlan": "Il tuo accesso RateCents Pro è attivo e sincronizzato.",
   "pro.copyOk": "Riepilogo copiato negli appunti.",
-  "pro.copyFail": "Impossibile copiare automaticamente."
+  "pro.copyFail": "Impossibile copiare automaticamente.",
+  "calc.quickAmountsAria": "Importi rapidi",
+  "calc.copySummaryBtn": "Copia riepilogo",
+  "calc.copyOk": "Riepilogo copiato negli appunti.",
+  "calc.copyFail": "Impossibile copiare automaticamente.",
+  "calc.copySummaryTemplate": "{amount} {from} → {converted} {to} | Tasso applicato: 1 {from} = {rate} {to} | {source} · {time} | {domain}",
+  "calc.spreadPill": "Divario BCV vs. mercato: {sign}{pct} %",
+  "proj.vol.low": "Stabile · Volatilità giornaliera {daily} % (annualizzata {annual} %)",
+  "proj.vol.moderate": "Volatilità Moderata · Volatilità giornaliera {daily} % (annualizzata {annual} %)",
+  "proj.vol.high": "Alta Volatilità · Volatilità giornaliera {daily} % (annualizzata {annual} %)",
+  "chart.hint": "Passa il cursore o focalizza un punto del grafico per vedere data e valori esatti.",
+  "chart.historyPoint": "{date} · Riferimento osservato: {rate} VES",
+  "chart.projPoint": "{date} (+{days}g) · Prudente: {conservative} | Base: {base} | Ottimista: {optimistic} VES",
+  "chart.pointAriaHistory": "Dato storico {date}: {rate} VES",
+  "chart.pointAriaProj": "Proiezione {date} (+{days} giorni): Prudente {conservative}, Base {base}, Ottimista {optimistic} VES"
 }

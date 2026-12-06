@@ -91,6 +91,13 @@
           <label class="field__label" for="calc-amount" data-i18n="calc.amountLabel">Monto</label>
           <input id="calc-amount" class="field__control" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100" aria-describedby="calc-amount-help">
           <span id="calc-amount-help" class="field__help" data-i18n="calc.amountHelp">Acepta coma decimal (es-VE) o punto.</span>
+          <div class="quick-amounts" role="group" aria-label="Montos rápidos" data-i18n-aria="calc.quickAmountsAria">
+            <button type="button" class="quick-chip" data-quick-amount="10" aria-pressed="false">10</button>
+            <button type="button" class="quick-chip" data-quick-amount="20" aria-pressed="false">20</button>
+            <button type="button" class="quick-chip" data-quick-amount="50" aria-pressed="false">50</button>
+            <button type="button" class="quick-chip is-active" data-quick-amount="100" aria-pressed="true">100</button>
+            <button type="button" class="quick-chip" data-quick-amount="500" aria-pressed="false">500</button>
+          </div>
         </div>
 
         <div class="field">
@@ -114,10 +121,17 @@
       </div>
 
       <div class="result-box" aria-live="polite">
-        <p class="result-box__eyebrow" data-i18n="calc.resultEyebrow">Resultado estimado</p>
+        <div class="result-box__head">
+          <p class="result-box__eyebrow" data-i18n="calc.resultEyebrow">Resultado estimado</p>
+          <span id="calc-spread-pill" class="spread-pill" hidden></span>
+        </div>
         <p id="calc-result-main" class="result-box__value">—</p>
         <p id="calc-result-rate" class="result-box__rate" data-i18n="calc.loadingRate">Cargando tasa aplicada...</p>
         <p id="calc-result-updated" class="result-box__meta" data-i18n="calc.waitingTimestamp">Esperando marca de tiempo...</p>
+        <div class="result-box__actions">
+          <button id="rc-copy-summary-btn" type="button" class="btn btn--secondary btn--compact" data-i18n="calc.copySummaryBtn">Copiar resumen</button>
+          <span id="calc-copy-status" class="copy-status" role="status" aria-live="polite"></span>
+        </div>
       </div>
     </section>
 
@@ -235,7 +249,7 @@
     <div class="rc-modal__actions">
       <button id="rc-start-trial-btn" type="button" class="btn btn--primary" data-i18n="pro.btnStartTrial">Activar Trial 7 días</button>
       <button id="rc-pass-checkout-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCheckout">Continuar con pase</button>
-      <button id="rc-copy-summary-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCopySummary">Copiar resumen</button>
+      <button id="rc-pro-copy-summary-btn" type="button" class="btn btn--secondary" data-i18n="pro.btnCopySummary">Copiar resumen</button>
     </div>
     <p id="rc-pro-status" class="rc-modal__status" role="status" aria-live="polite" data-i18n="pro.statusOfflineHint">Modo local activo: conecta tu cuenta en api.jw-solutions.com para sincronizar Pro.</p>
   </dialog>

@@ -3,7 +3,7 @@
 **Proyecto:** `P013-TasaKambio` (Calculadora cambiaria enfocada en Venezuela + Proyección referencial `X` + Artículos estáticos del ecosistema `jw-solutions`)  
 **Ruta local:** `D:\IA_Model\TRAE\Proyectos\P013-TasaKambio`  
 **VPS objetivo:** `107.172.159.114` (`MemoryHigh=512M` / `MemoryMax=768M` — convivencia con `segubot.service`, `jw-api.service` y PostgreSQL).  
-**Última actualización:** 2026-12-05 (Cierre técnico Fase 5 — Olas 1 a 4 · Guía Maestra v2.1)
+**Última actualización:** 2026-12-05 (Cierre técnico Ola 5A — UX 1-toque, Brecha %, Copiar resumen, Semáforo de volatilidad y SVG interactivo)
 
 ---
 
@@ -17,7 +17,8 @@
 | **Fase 2 — Manual de Marca y Activos (`RateCents`)** | Manual de Marca definitivo, tokens WCAG 2.2 AA y activos SVG/ICO/PNG dentro del presupuesto `< 120 KB`. | ✅ | Completada: `docs/MANUAL_MARCA_RATECENTS.md`, 6 activos optimizados en `assets/`, tokens en `main.css` y vistas/posts integrados. |
 | **Fase 3 — Integración Ecosistema y Despliegue** | Despliegue estático en `ratecents.jw-solutions.com` (Workers Static Assets `p013-tasakambio`) y activación coordinada de enlaces en `P001`. | ✅ | **CIERRE TOTAL (2026-12-05):** `p013-tasakambio` en producción (`6/6 HTTP 200`, CSP 1:1, IndexNow en `success`), enlace bidireccional activo en `P001-jw-solutions-website` (`#herramientas`, `#ecosystem-strip` y `#modal-tool-fx`), flags `p013SelfActive: true` y `outboundToP013Enabled: true` encendidos y verificados. **0 pendientes abiertos.** |
 | **Fase 4 — Medición, Rendimiento y Hardening VPS** | Verificación de peso estático, caché TTL, accesibilidad WCAG 2.2 AA y presupuesto de RAM/CPU/disco en VPS `107.172.159.114`. | ✅ | Auditoría local y mediciones reales en solo lectura del VPS completadas (2026-11-29). |
-| **Fase 5 — Alineación Guía Maestra v2.1 (Olas 1–4)** | Ola 1: seguridad/CSP/CSS modular (`¢ ·`). Ola 2: header `< 72px`/i18n 7 idiomas/`disclosure.js`. Ola 3: Freemium→Pro (`api-client.js` + `<dialog>`). Ola 4: `build_static_pages.py`, SEO e IndexNow. | ✅ | **100 % completada (2026-12-05):** `scripts/build_static_pages.py` determinista, 6 pares SEO (`pares/*`), 2 guías (`posts/*`), `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, scripts Node legados retirados, 4 presupuestos v2.1 en verde y **listo para despliegue Edge en Cloudflare Pages** (flags en `false` hasta orden de [J]). |
+| **Fase 5 — Alineación Guía Maestra v2.1 (Olas 1–4)** | Ola 1: seguridad/CSP/CSS modular (`¢ ·`). Ola 2: header `< 72px`/i18n 7 idiomas/`disclosure.js`. Ola 3: Freemium→Pro (`api-client.js` + `<dialog>`). Ola 4: `build_static_pages.py`, SEO e IndexNow. | ✅ | **100 % completada (2026-12-05):** `scripts/build_static_pages.py` determinista, 6 pares SEO (`pares/*`), 2 guías (`posts/*`), `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, scripts Node legados retirados, 4 presupuestos v2.1 en verde y desplegado en Edge. |
+| **Ola 5A — UX 1-Toque, Brecha %, Copiar Resumen, Semáforo de Volatilidad y SVG Interactivo** | Chips rápidos (`10/20/50/100/500`), botón directo `#rc-copy-summary-btn`, píldora contextual de brecha `BCV` vs. mercado (%), `volatilityLevel` + insignia AAA y nodos SVG enfocables por teclado con panel de lectura exacta + paridad i18n en 7 idiomas. | ✅ | **Completada (2026-12-05):** `20/20` `node --check`, `9/9` `node --test`, `14/14` `unittest`; Portada `147.20 KB`, Idioma máx. `9.14 KB`, Base `239.85 KB`, Total `302.63 KB`; `P001` intacto y `P014-SeguBot` excluido. |
 
 ---
 
@@ -56,6 +57,11 @@
 
 ## Registro de Avances
 
+- **2026-12-05 (Ola 5A):**
+  - Implementados chips de montos rápidos (`10`, `20`, `50`, `100`, `500`) en grupo accesible (`role="group"`) y botón directo `#rc-copy-summary-btn` en la tarjeta de resultado de `index.html` usando `copyToClipboard` (`src/js/modal-dialog.js`) con región `aria-live="polite"`.
+  - Implementado `computeVeSpread()` en `src/js/rates-service.js` y píldora contextual `#calc-spread-pill` (visible únicamente cuando participa `VES` y oculta con `hidden` en cruces sin `VES`).
+  - Expuesto `volatilityLevel` (`'low' | 'moderate' | 'high'`) + `annualizedVolatilityPct` en `src/js/projection-engine.js`, insignia Semáforo de Volatilidad AAA (`#proj-volatility-badge`) en `proyeccion.html` y nodos SVG interactivos enfocables (`tabindex="0"`, `aria-label`, `.chart-readout`) en `src/js/svg-chart.js` con `0` `.innerHTML` y `0` `style=` inline.
+  - Sincronizadas 14 nuevas claves i18n en los 7 idiomas (`BASE_ES` + 6 JSON *lazy* `<= 9.14 KB`). Suite completa en verde (`20/20` `node --check`, `9/9` `node --test`, `14/14` `unittest`).
 - **2026-11-29:**
   - Ejecutada Compuerta de Marca Fase 0A (`docs/FASE0_COMPUERTA_MARCA.md`) con alerta de colisión fonética (`Kambio` VE / `TKambio` PE) y propuestas alternativas.
   - Ejecutada auditoría en solo lectura de `P001-jw-solutions-website` (`FxCalculator`, `ve.dolarapi.com/v1`, `publication-manifest.js`, `publish.js`, `render-article.js`).
