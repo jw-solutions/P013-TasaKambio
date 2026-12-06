@@ -1,6 +1,6 @@
 # Registro de Pendientes — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 6 + PT-05 completados — 0 pendientes abiertos)  
+**Última actualización:** 2026-12-05 (Ola 7 + Guía Maestra v2.2 completadas — 0 pendientes abiertos)  
 **Estándar:** Doble Semáforo obligatorio (Progreso y Severidad en columnas separadas).
 
 ---
@@ -39,6 +39,7 @@
 | `O5A-01` | **Ola 5A — UX 1-Toque, Brecha %, Copiar Resumen, Semáforo de Volatilidad y Gráfico SVG Interactivo** | ✅ | **Completada (2026-12-05):** chips rápidos (`10/20/50/100/500`), `#rc-copy-summary-btn` + `aria-live`, píldora contextual de brecha `BCV` vs. mercado (%), `volatilityLevel` + semáforo AAA y nodos SVG enfocables por teclado con `.chart-readout`; paridad i18n en 7 idiomas (`<= 9.14 KB`), `20/20` `node --check`, `9/9` `node --test`, `14/14` `unittest`, 4 presupuestos v2.1 en verde (`147.20 KB` portada). |
 | `O5B-01` | **Ola 5B — SEO Programático (20 Corredores + `FAQPage`), `/widget.html` y PWA Offline (`manifest.webmanifest` + `sw.js`)** | ✅ | **Completada (2026-12-05):** `20` pares SEO (`<= 11.43 KB`/pág.) con tabla directa/inversa y `FAQPage`, `24` URLs en `sitemap.xml`, `/widget.html` + generador `<iframe>` en 7 idiomas, PWA instalable con `sw.js` (*Network-Only* en APIs) y CSP con `frame-ancestors *` exclusivo en `/widget.html`; `22/22` `node --check`, `9/9` `node --test`, `15/15` `unittest`, portada `155.37 KB`, total `509.23 KB`, Edge `HTTP 200` + IndexNow. |
 | `O6-01` | **Ola 6 — Alineación Real de Checkout (`api.jw-solutions.com`), Adaptación Geo/Locale, Franja VE 1 Fila, Feeds RSS/JSON + CI Sindicación y Modo Compacto PWA (`100dvh`)** | ✅ | **Completada (2026-12-05):** contrato real `/api/*` en `api-client.js`/`pro-funnel.js` (`$12/$30/$99` + Trial 7d, `binance_p2p`/`paypal_checkout`/`crypto_gateway`), `locale-context.js` + `#ve-rates-strip` en 1 fila, posts con barra de retorno/relacionados + `feed.xml`/`feed.json` + `syndicate-posts.yml`, instalar PWA + modo compacto `100dvh`, `207` claves i18n en 7 idiomas (`<= 12.88 KB`), `23/23` `node --check`, `10/10` `node --test`, `16/16` `unittest`, portada `202.61 KB`, total `590.35 KB`. |
+| `O7-01` | **Ola 7 — Blindaje Responsivo v2.2 (`360px` + Escritorio `>= 768px`) y Actualización de Guía Maestra a v2.2 (`R1–R5`)** | ✅ | **Completada (2026-12-05):** Guía Maestra actualizada a v2.2 (`R1–R5`), `base.css` (`overflow-x: clip`, `min-width: 0`, `overflow-wrap: anywhere`), `components.css` (header `360px` sin recorte, `#ve-rates-strip` contenido con `overscroll-behavior-x: contain`, `.disclosure-btn` sin corte derecho, `.ecosystem-strip` `1×4` desde `>= 768px` y contenedores `1120px` centrados), `17/17` `unittest`, `10/10` `node --test`, `23/23` `node --check`, Edge `HTTP 200`. |
 
 ---
 

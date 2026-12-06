@@ -1,4 +1,4 @@
-/* Base accesible, reset y guardias obligatorias RateCents v2.0. */
+/* Base accesible, reset y guardias obligatorias RateCents v2.2. */
 
 [hidden] {
   display: none !important;
@@ -16,6 +16,28 @@
 
 html {
   color-scheme: dark;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+main,
+section,
+article,
+header,
+footer {
+  min-width: 0;
+  max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+button {
+  overflow-wrap: anywhere;
 }
 
 [data-theme="light"] {

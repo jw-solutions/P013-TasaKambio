@@ -1,6 +1,6 @@
 # Mapa del Proyecto — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 6 — Checkout real `/api/*`, `locale-context.js`, franja VE 1 fila, `feed.xml`/`feed.json`, `syndicate-posts.yml` y modo compacto PWA)  
+**Última actualización:** 2026-12-05 (Ola 7 — Blindaje responsivo v2.2 `360px` + footer `1×4` `>= 768px` y Guía Maestra v2.2)  
 **Regla de gobierno:** Consultar este mapa antes de crear, mover, modificar o eliminar cualquier archivo para evaluar su radio de impacto.
 
 ---

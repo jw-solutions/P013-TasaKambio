@@ -571,6 +571,39 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         for secret_name in ["DEVTO_API_KEY", "HASHNODE_TOKEN", "TELEGRAM_BOT_TOKEN"]:
             self.assertIn(secret_name, wf_txt)
 
+    def test_ola7_responsive_v22_overflow_containment_and_footer_1x4(self) -> None:
+        base_css = (ROOT / "src" / "styles" / "base.css").read_text(encoding="utf-8")
+        comp_css = (ROOT / "src" / "styles" / "components.css").read_text(encoding="utf-8")
+
+        # Regla R1: Zero Horizontal Overflow y contencion en base.css
+        self.assertIn("overflow-x: clip;", base_css)
+        self.assertIn("max-width: 100%;", base_css)
+        self.assertIn("min-width: 0;", base_css)
+        self.assertIn("overflow-wrap: anywhere;", base_css)
+
+        # Regla R2: Header movil 360px sin recorte
+        self.assertIn("max-width: 106px;", comp_css)
+        self.assertIn("text-overflow: ellipsis;", comp_css)
+        self.assertIn("flex-shrink: 1;", comp_css)
+
+        # Regla R3: Contencion de franja VE de 1 fila
+        self.assertIn(".panel--ve-strip", comp_css)
+        self.assertIn(".ve-rates-strip", comp_css)
+        self.assertIn("overscroll-behavior-x: contain;", comp_css)
+        self.assertIn("grid-template-columns: repeat(4, minmax(0, 1fr));", comp_css)
+
+        # Botones disclosure sin recorte derecho
+        self.assertIn("white-space: normal;", comp_css)
+        self.assertIn("text-align: left;", comp_css)
+
+        # Regla R4: Footer + jw-solutions 1x4 desde >= 768px y centrado 1120px
+        self.assertIn("max-width: 1120px;", comp_css)
+        self.assertRegex(
+            comp_css,
+            r"@media\s*\(min-width:\s*768px\)\s*\{\s*\.ecosystem-strip\s*\{[^}]*repeat\(4,\s*minmax\(0,\s*1fr\)\)",
+            "Falta regla R4 de .ecosystem-strip 1x4 desde @media (min-width: 768px)",
+        )
+
     def test_documentary_triad_exists(self) -> None:
         for rel in [
             "docs/PlanDeTrabajo.md",
