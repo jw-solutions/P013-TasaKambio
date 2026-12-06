@@ -1,6 +1,6 @@
 # Registro de Pendientes — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 6 completada)  
+**Última actualización:** 2026-12-05 (Ola 6 + PT-05 completados — 0 pendientes abiertos)  
 **Estándar:** Doble Semáforo obligatorio (Progreso y Severidad en columnas separadas).
 
 ---
@@ -50,4 +50,4 @@
 | `PT-02` | **Serie histórica real persistida:** actualmente `rates-service.js` genera serie anclada determinista en cliente hasta conectar cron/snapshot estático `data/history-ve.json`. | ❓ | 🟡 | En Fase 3, generar JSON estático diario ligero fuera del VPS (GitHub Actions) sin proceso residente. |
 | `PT-03` | **Activación de enlaces en ecosistema (`P001` ↔ `RateCents`):** enlace activo en `jw-solutions.com` y flags encendidos en `site.config.json`. | ✅ | 🟢 | Ejecutado y verificado en vivo bajo autorización expresa de [J] (2026-12-05). |
 | `PT-04` | **Fase 2 (Manual de Marca `RateCents` y activos gráficos WCAG 2.2 AA):** completada y verificada dentro de `< 120 KB`. | ✅ | 🟢 | Manual, 6 activos optimizados y tokens integrados en producción local. |
-| `PT-05` | **CORS `ALLOWED_ORIGINS` en VPS (`107.172.159.114`):** `/opt/jw-solutions/backend/.env` solo incluye `jw-solutions.com` y `www.jw-solutions.com`; falta añadir `https://ratecents.jw-solutions.com` para habilitar llamadas CORS autenticadas desde Edge hacia `api.jw-solutions.com`. | ⏳ | 🟡 | Actualizar `ALLOWED_ORIGINS` en `.env` de `jw-api.service` y reiniciar servicio tras autorización de [J] (fuera de alcance en Ola 6). |
+| `PT-05` | **CORS `ALLOWED_ORIGINS` en VPS (`107.172.159.114`):** `https://ratecents.jw-solutions.com` añadido a `/opt/jw-solutions/backend/.env` (respaldo `.env.bak_ratecents`), `jw-api.service` reiniciado (`active`, `56.55 MB / 512M-768M`) y verificado en vivo (`OPTIONS`/`GET /api/payments/channels` `HTTP 200`, `Access-Control-Allow-Origin: https://ratecents.jw-solutions.com`, `Access-Control-Allow-Credentials: true`, 3 canales activos: `binance_p2p`, `paypal_checkout` live, `crypto_gateway` NOWPayments). | ✅ | 🟢 | Cerrado y verificado E2E en vivo (2026-12-05). `P001` y `segubot.service` intactos. |
