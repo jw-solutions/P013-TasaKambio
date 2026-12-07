@@ -3,7 +3,7 @@
 **Proyecto:** `P013-TasaKambio` (Calculadora cambiaria enfocada en Venezuela + Proyección referencial `X` + Artículos estáticos del ecosistema `jw-solutions`)  
 **Ruta local:** `D:\IA_Model\TRAE\Proyectos\P013-TasaKambio`  
 **VPS objetivo:** `107.172.159.114` (`MemoryHigh=512M` / `MemoryMax=768M` — convivencia con `segubot.service`, `jw-api.service` y PostgreSQL).  
-**Última actualización:** 2026-12-05 (Cierre total Plan de Optimización Máxima — Ola 5B: 20 corredores SEO + FAQPage, /widget.html y PWA offline)
+**Última actualización:** 2026-12-07 (Fase 8A completada: Anclar / Acceso Rápido, Vista Compacta Fluida móvil/escritorio y SW `ratecents-shell-v3`)
 
 ---
 
@@ -20,6 +20,7 @@
 | **Fase 5 — Alineación Guía Maestra v2.1 (Olas 1–4)** | Ola 1: seguridad/CSP/CSS modular (`¢ ·`). Ola 2: header `< 72px`/i18n 7 idiomas/`disclosure.js`. Ola 3: Freemium→Pro (`api-client.js` + `<dialog>`). Ola 4: `build_static_pages.py`, SEO e IndexNow. | ✅ | **100 % completada (2026-12-05):** `scripts/build_static_pages.py` determinista, 6 pares SEO (`pares/*`), 2 guías (`posts/*`), `sitemap.xml`, `robots.txt`, 8 `hreflang`, JSON-LD, `.github/workflows/indexnow.yml`, scripts Node legados retirados, 4 presupuestos v2.1 en verde y desplegado en Edge. |
 | **Ola 5A — UX 1-Toque, Brecha %, Copiar Resumen, Semáforo de Volatilidad y SVG Interactivo** | Chips rápidos (`10/20/50/100/500`), botón directo `#rc-copy-summary-btn`, píldora contextual de brecha `BCV` vs. mercado (%), `volatilityLevel` + insignia AAA y nodos SVG enfocables por teclado con panel de lectura exacta + paridad i18n en 7 idiomas. | ✅ | **Completada (2026-12-05):** `20/20` `node --check`, `9/9` `node --test`, `14/14` `unittest`; Portada `147.20 KB`, Idioma máx. `9.14 KB`, Base `239.85 KB`, Total `302.63 KB`; `P001` intacto y `P014-SeguBot` excluido. |
 | **Ola 5B — SEO Programático (20 Corredores + `FAQPage`), `/widget.html` y PWA Offline** | 20 páginas SEO `/pares/*` (`<= 11.43 KB`/pág.) con tabla directa/inversa y `FAQPage` JSON-LD, `sitemap.xml` (`24` URLs), `/widget.html` + generador `<iframe>` en 7 idiomas, `manifest.webmanifest` + `sw.js` (Network-Only para APIs), CSP con `worker-src`/`manifest-src` y `frame-ancestors *` exclusivo en `/widget.html`. | ✅ | **Completada (2026-12-05):** `22/22` `node --check`, `9/9` `node --test`, `15/15` `unittest`; Portada `155.37 KB`, Idioma máx. `9.84 KB`, Base `442.12 KB`, Total `509.23 KB`; desplegado en Edge + IndexNow disparado. |
+| **Fase 8A — Anclar / Acceso Rápido, Vista Compacta Fluida y SW `v3`** | Botón dedicado `#rc-pin-pair-btn` (`rc_pinned_shortcut_v1`, prioridad `URL > Anclado > Storage > Región`), chip 1-toque de retorno `#rc-pinned-jump-btn`, `#rc-mobile-install-btn` en `#rc-mobile-nav`, refactor de `html.is-compact-view` sin `overflow: hidden` rígido (móvil + escritorio `600px`, `rc_compact_view_v1`), paridad i18n 7 idiomas (`214` claves) y `sw.js` en `ratecents-shell-v3`. | ✅ | **Completada (2026-12-07):** `STATIC BUILD OK`, `24/24` `node --check`, `11/11` `node --test`, `18/18` `unittest`; Portada `214.39 KB`, Idioma máx. `13.26 KB`, Base `516.73 KB`, Total `604.32 KB`; `P001` intacto. |
 
 ---
 
@@ -58,6 +59,11 @@
 
 ## Registro de Avances
 
+- **2026-12-07 (Fase 8A — Anclar / Acceso Rápido, Vista Compacta Fluida y SW `v3`):**
+  - Incorporado botón `#rc-pin-pair-btn` (`aria-pressed`) en `index.html`, `src/js/app.js` y `src/js/locale-context.js` para fijar/desfijar `{ from, to, veRef, amount }` en `localStorage` (`rc_pinned_shortcut_v1`, validación UTF-8 `<= 16 KB`), con prioridad `URL > Anclado > Último par > Región` y chip de retorno 1-toque `#rc-pinned-jump-btn`.
+  - Mantenido `#rc-install-app-btn` exclusivo para instalación PWA y expuesto también en `#rc-mobile-nav` (`#rc-mobile-install-btn`) para pantallas `< 640px`.
+  - Eliminado el bloqueo duro `height: 100dvh; overflow: hidden;` en `html.is-compact-view` (`src/styles/components.css`), reemplazado por `min-height: 100dvh; overflow-y: auto; overscroll-behavior-y: contain;` con espacio inferior seguro `env(safe-area-inset-bottom)`, fila compacta `Origen ⇄ Destino`, feedback visual en `.compact-toggle-btn[aria-pressed="true"]`, vista enfocada centrada en escritorio (`>= 768px`, `max-width: 600px`) y persistencia `rc_compact_view_v1`.
+  - Sincronizadas 7 nuevas claves i18n en los 7 idiomas (`214` claves, paridad 1:1, máx. `13.26 KB`) y elevada caché de `sw.js` a `ratecents-shell-v3`. Verificación 100 % verde (`24/24` `node --check`, `11/11` `node --test`, `18/18` `unittest`, 4 presupuestos v2.1 en verde).
 - **2026-12-05 (Ola 7 — Blindaje Responsivo v2.2 en RateCents y Guía Maestra v2.2):**
   - Actualizada `D:\IA_Model\TRAE\Proyectos\guia_maestra_de_construccion_web_ecosistema_jw_solutions.md` a **Versión 2.2** incorporando Sección 7 (*Blindaje Anti-Desbordamiento y Simetría Responsiva*, Reglas normativas `R1–R5`).
   - Aplicado blindaje responsivo en `src/styles/base.css` (`overflow-x: clip`, `min-width: 0; max-width: 100%`, `overflow-wrap: anywhere`) y `src/styles/components.css` (header móvil `360px` sin recorte con `#rc-ui-lang` `<= 106px`/`94px`, contención estricta de `#ve-rates-strip` con `overscroll-behavior-x: contain`, botones `.disclosure-btn` multilínea `white-space: normal; text-align: left`, contenedores centrados `1120px` y footer `.ecosystem-strip` `1×4` desde `@media (min-width: 768px)`).

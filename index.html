@@ -54,8 +54,8 @@
 
       <div class="header-controls">
         <span class="nav-user-badge" aria-live="polite"></span>
-        <button id="rc-install-app-btn" type="button" class="btn btn--secondary btn--compact header-action-btn" data-i18n="pwa.installBtn">Instalar App</button>
-        <button id="rc-compact-toggle-btn" type="button" class="icon-btn compact-toggle-btn" aria-pressed="false" aria-label="Alternar modo compacto móvil" data-i18n-aria="compact.toggleAria">▣</button>
+        <button id="rc-install-app-btn" type="button" class="btn btn--secondary btn--compact header-action-btn" data-install-app-trigger data-i18n="pwa.installBtn">Instalar App</button>
+        <button id="rc-compact-toggle-btn" type="button" class="icon-btn compact-toggle-btn" aria-pressed="false" aria-label="Alternar modo compacto" title="Alternar modo compacto" data-i18n-aria="compact.toggleAria" data-i18n-title="compact.toggleAria">▣</button>
         <select id="rc-ui-lang" class="rc-lang-select" aria-label="Seleccionar idioma" data-i18n-aria="nav.langLabel">
           <option value="es">Español</option>
           <option value="en">English</option>
@@ -75,6 +75,7 @@
         <a class="nav-link nav-link--active" href="./index.html" aria-current="page" data-i18n="nav.calculator">Calculadora</a>
         <a class="nav-link" href="./proyeccion.html" data-i18n="nav.projection">Historial y Proyección X</a>
         <a class="nav-link" href="#guides-panel" data-i18n="nav.guides">Guías</a>
+        <button id="rc-mobile-install-btn" type="button" class="btn btn--secondary btn--compact mobile-install-btn" data-install-app-trigger data-i18n="pwa.installBtn">Instalar App</button>
       </div>
     </nav>
   </header>
@@ -92,8 +93,12 @@
         </div>
       </div>
 
+      <div id="rc-pinned-bar" class="pinned-shortcut-bar" hidden>
+        <button id="rc-pinned-jump-btn" type="button" class="pinned-jump-chip"></button>
+      </div>
+
       <div class="calc-grid">
-        <div class="field">
+        <div class="field calc-field--amount">
           <label class="field__label" for="calc-amount" data-i18n="calc.amountLabel">Monto</label>
           <input id="calc-amount" class="field__control" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="100" aria-describedby="calc-amount-help">
           <span id="calc-amount-help" class="field__help" data-i18n="calc.amountHelp">Acepta coma decimal (es-VE) o punto.</span>
@@ -106,7 +111,7 @@
           </div>
         </div>
 
-        <div class="field">
+        <div class="field calc-field--from">
           <label class="field__label" for="calc-from" data-i18n="calc.fromLabel">Moneda origen</label>
           <select id="calc-from" class="field__control"></select>
         </div>
@@ -115,12 +120,12 @@
           <button id="calc-swap" type="button" class="btn btn--primary" aria-label="Invertir moneda origen y destino" data-i18n="calc.swapBtn" data-i18n-aria="calc.swapAria">⇄ Invertir</button>
         </div>
 
-        <div class="field">
+        <div class="field calc-field--to">
           <label class="field__label" for="calc-to" data-i18n="calc.toLabel">Moneda destino</label>
           <select id="calc-to" class="field__control"></select>
         </div>
 
-        <div id="ve-ref-field" class="field">
+        <div id="ve-ref-field" class="field calc-field--ve">
           <label class="field__label" for="calc-ve-ref" data-i18n="calc.veRefLabel">Referencia Venezuela (VES)</label>
           <select id="calc-ve-ref" class="field__control"></select>
         </div>
@@ -136,6 +141,7 @@
         <p id="calc-result-updated" class="result-box__meta" data-i18n="calc.waitingTimestamp">Esperando marca de tiempo...</p>
         <div class="result-box__actions">
           <button id="rc-copy-summary-btn" type="button" class="btn btn--secondary btn--compact share-summary-btn" data-i18n="calc.shareOrCopyBtn">Compartir / Copiar resumen</button>
+          <button id="rc-pin-pair-btn" type="button" class="btn btn--secondary btn--compact pin-pair-btn" aria-pressed="false" data-i18n="pin.pinBtn">📌 Anclar par</button>
           <span id="calc-copy-status" class="copy-status" role="status" aria-live="polite"></span>
         </div>
       </div>

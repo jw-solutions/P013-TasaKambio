@@ -1,6 +1,6 @@
 # Mapa del Proyecto — P013-TasaKambio
 
-**Última actualización:** 2026-12-05 (Ola 7 — Blindaje responsivo v2.2 `360px` + footer `1×4` `>= 768px` y Guía Maestra v2.2)  
+**Última actualización:** 2026-12-07 (Fase 8A — Anclar / Acceso Rápido `rc_pinned_shortcut_v1`, Vista Compacta Fluida `rc_compact_view_v1` y SW `ratecents-shell-v3`)  
 **Regla de gobierno:** Consultar este mapa antes de crear, mover, modificar o eliminar cualquier archivo para evaluar su radio de impacto.
 
 ---
@@ -19,13 +19,13 @@
 | `widget.html` | UI / Embed | Conversor bidireccional compacto embebible vía `<iframe>` (`?from=&to=&amount=`), `frame-ancestors *` en `_headers`, atribución `rel="noopener"` y `0` estilos inline. | `src/styles/*`, `src/js/widget-page.js` | Sitios/blogs externos, `tests/test_mvp_compliance.py` |
 | `src/js/widget-page.js` | UI / Controlador | Controlador ligero de `widget.html` con sanitización `cleanInput`, `RatesService` y `calculator-engine.js`. | `site-config.js`, `rates-service.js`, `calculator-engine.js`, `dom-safe.js` | `widget.html` |
 | `manifest.webmanifest` | PWA / Metadatos | Manifiesto Web App instalable (`standalone`, `#0B0F14` / `#101820`, iconos `apple-touch-icon.png` y `favicon.svg`). | `assets/brand/*` | `index.html`, `proyeccion.html`, instalación PWA |
-| `sw.js` | PWA / Offline | Service Worker nativo sin librerías: app shell *Stale-While-Revalidate* (`ratecents-shell-v1`) y *Network-Only* estricto para `ve.dolarapi.com`, `open.er-api.com` y `api.jw-solutions.com`. | — | `src/js/app.js`, `src/js/projection-page.js`, operación offline |
+| `sw.js` | PWA / Offline | Service Worker nativo sin librerías: app shell *Stale-While-Revalidate* (`ratecents-shell-v3`) y *Network-Only* estricto para `ve.dolarapi.com`, `open.er-api.com` y `api.jw-solutions.com`. | — | `src/js/app.js`, `src/js/projection-page.js`, operación offline |
 | `src/styles/tokens.css` | UI / Estilos | Tokens cromáticos oficiales RateCents v2.0 (`¢ ·` oscuro/esmeralda/plata + `[data-theme="light"]`, WCAG 2.2 AAA). | — | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/styles/base.css` | UI / Estilos | Reset accesible, `[hidden] { display: none !important; }`, `.nav-user-badge:empty`, `:focus-visible` y `tabular-nums`. | `tokens.css` | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/styles/components.css` | UI / Estilos | Componentes de calculadora, tarjetas, tablas, gráficos SVG, modales `<dialog>` y footer `+ jw-solutions` (`1×4`). | `tokens.css`, `base.css` | `index.html`, `proyeccion.html`, `post.template.html` |
 | `src/js/dom-safe.js` | Seguridad / Core | Helpers centralizados (`el`, `svgEl`, `clearNode`, `cleanInput` con guarda UTF-8 `<= 16 KB`, `loadStoredSet`, `saveStoredSet`). | — | `app.js`, `projection-page.js`, `network-footer.js`, `calculator-engine.js` |
-| `src/js/i18n.js` | UI / i18n | Motor i18n en 7 idiomas sin recarga (`es` embebido + 6 JSON *lazy* en `data/i18n/*.json`, `207` claves), `resolveLang` y evento `rc:lang`. | `data/i18n/*.json` | `app.js`, `projection-page.js`, `post-page.js`, `network-footer.js` |
-| `src/js/locale-context.js` | UI / Regional | Adaptación geo/locale 100 % cliente sin PII (prioridad URL > `rc_user_pair_v1` > idioma/`Intl` timeZone) y visibilidad dinámica de `#ve-rates-section`. | `dom-safe.js` | `app.js`, `projection-page.js`, `tests/engines.test.mjs` |
+| `src/js/i18n.js` | UI / i18n | Motor i18n en 7 idiomas sin recarga (`es` embebido + 6 JSON *lazy* en `data/i18n/*.json`, `214` claves), `resolveLang` y evento `rc:lang`. | `data/i18n/*.json` | `app.js`, `projection-page.js`, `post-page.js`, `network-footer.js` |
+| `src/js/locale-context.js` | UI / Regional | Adaptación geo/locale 100 % cliente sin PII (prioridad URL > `rc_pinned_shortcut_v1` > `rc_user_pair_v1` > idioma/`Intl` timeZone) y visibilidad dinámica de `#ve-rates-section`. | `dom-safe.js` | `app.js`, `projection-page.js`, `tests/engines.test.mjs` |
 | `src/js/ui-shell.js` | UI / Navegación | Controlador de barra móvil compacta (`< 72px`), cajón `#rc-mobile-nav[hidden]` (Escape + foco) y tema oscuro/claro. | — | `app.js`, `projection-page.js`, `post-page.js` |
 | `src/js/disclosure.js` | UI / Accesibilidad | Divulgación progresiva (`[data-disclosure-target]`, `aria-expanded="false"` + `hidden`, auto-apertura por `#hash`). | — | `app.js`, `projection-page.js` |
 | `src/js/post-page.js` | UI / Guías | Orquestador ligero para páginas estáticas `posts/*/index.html` (header móvil, i18n 7 idiomas, badge de sesión y footer `+ jw-solutions`). | `site-config.js`, `ui-shell.js`, `i18n.js`, `api-client.js`, `network-footer.js` | `posts/*/index.html` |

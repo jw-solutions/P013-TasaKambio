@@ -202,8 +202,15 @@
   "pwa.dialogLead": "Launch RateCents in instant compact mode without browser chrome, even on unstable connections.",
   "pwa.step1": "1. Tap the Share button (⬆) or browser menu (⋮).",
   "pwa.step2": "2. Choose «Add to Home Screen» and confirm.",
-  "compact.toggleAria": "Toggle mobile compact mode",
+  "compact.toggleAria": "Enable compact view",
+  "compact.exitAria": "Exit compact view",
   "compact.navProj": "Projection X",
   "compact.navPro": "Pro Plans",
-  "compact.navFull": "Full view"
+  "compact.navFull": "Full view",
+  "pin.pinBtn": "📌 Pin pair",
+  "pin.pinnedBtn": "📌 Pair pinned",
+  "pin.jumpBtn": "📌 Quick access: {amount} {from} → {to}",
+  "pin.pinnedStatus": "Quick access pinned: {from} → {to}.",
+  "pin.unpinnedStatus": "Quick access unpinned.",
+  "pin.restoredStatus": "Quick access loaded: {from} → {to}."
 }

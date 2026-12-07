@@ -604,6 +604,39 @@ class TestRateCentsComplianceV21(unittest.TestCase):
             "Falta regla R4 de .ecosystem-strip 1x4 desde @media (min-width: 768px)",
         )
 
+    def test_fase8a_pin_shortcut_fluid_compact_view_and_sw_v3(self) -> None:
+        index_html = (ROOT / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="rc-pin-pair-btn"', index_html)
+        self.assertIn('id="rc-pinned-bar"', index_html)
+        self.assertIn('id="rc-pinned-jump-btn"', index_html)
+        self.assertIn('id="rc-mobile-install-btn"', index_html)
+        self.assertIn('data-install-app-trigger', index_html)
+
+        app_js = (ROOT / "src" / "js" / "app.js").read_text(encoding="utf-8")
+        self.assertIn("rc_compact_view_v1", app_js)
+        self.assertIn("readPinnedShortcut", app_js)
+        self.assertIn("savePinnedShortcut", app_js)
+        self.assertIn("clearPinnedShortcut", app_js)
+
+        locale_js = (ROOT / "src" / "js" / "locale-context.js").read_text(encoding="utf-8")
+        self.assertIn("rc_pinned_shortcut_v1", locale_js)
+
+        comp_css = (ROOT / "src" / "styles" / "components.css").read_text(encoding="utf-8")
+        self.assertIn('.compact-toggle-btn[aria-pressed="true"]', comp_css)
+        self.assertIn('.pin-pair-btn[aria-pressed="true"]', comp_css)
+        self.assertIn("overflow-y: auto;", comp_css)
+        self.assertIn("overscroll-behavior-y: contain;", comp_css)
+        self.assertIn("env(safe-area-inset-bottom)", comp_css)
+        # Cero bloqueo de scroll en modo compacto (sin height: 100dvh ni overflow: hidden en is-compact-view)
+        compact_start = comp_css.find("html.is-compact-view")
+        self.assertGreater(compact_start, 0)
+        compact_section = comp_css[compact_start:]
+        self.assertNotRegex(compact_section, r"(?<!min-)height:\s*100dvh;")
+        self.assertNotIn("overflow: hidden;", compact_section)
+
+        sw_text = (ROOT / "sw.js").read_text(encoding="utf-8")
+        self.assertIn("ratecents-shell-v3", sw_text)
+
     def test_documentary_triad_exists(self) -> None:
         for rel in [
             "docs/PlanDeTrabajo.md",

@@ -202,8 +202,15 @@
   "pwa.dialogLead": "Starten Sie RateCents im kompakten Sofortmodus ohne Browserleiste, auch bei schwacher Verbindung.",
   "pwa.step1": "1. Tippen Sie auf Teilen (⬆) oder das Browsermenü (⋮).",
   "pwa.step2": "2. Wählen Sie «Zum Startbildschirm hinzufügen» und bestätigen Sie.",
-  "compact.toggleAria": "Mobilen Kompaktmodus umschalten",
+  "compact.toggleAria": "Kompaktansicht aktivieren",
+  "compact.exitAria": "Kompaktansicht beenden",
   "compact.navProj": "Projektion X",
   "compact.navPro": "Pro-Pläne",
-  "compact.navFull": "Vollansicht"
+  "compact.navFull": "Vollansicht",
+  "pin.pinBtn": "📌 Paar anheften",
+  "pin.pinnedBtn": "📌 Paar angeheftet",
+  "pin.jumpBtn": "📌 Schnellzugriff: {amount} {from} → {to}",
+  "pin.pinnedStatus": "Schnellzugriff angeheftet: {from} → {to}.",
+  "pin.unpinnedStatus": "Schnellzugriff gelöst.",
+  "pin.restoredStatus": "Schnellzugriff geladen: {from} → {to}."
 }

@@ -223,10 +223,17 @@ export const BASE_ES = Object.freeze({
   'pwa.dialogLead': 'Abre RateCents en modo compacto instantáneo sin barra del navegador, incluso con conexión inestable.',
   'pwa.step1': '1. Toca el botón Compartir (⬆) o el menú (⋮) en tu navegador.',
   'pwa.step2': '2. Selecciona «Agregar a pantalla de inicio» y confirma.',
-  'compact.toggleAria': 'Alternar modo compacto móvil',
+  'compact.toggleAria': 'Activar vista compacta',
+  'compact.exitAria': 'Salir de vista compacta',
   'compact.navProj': 'Proyección X',
   'compact.navPro': 'Planes Pro',
-  'compact.navFull': 'Vista completa'
+  'compact.navFull': 'Vista completa',
+  'pin.pinBtn': '📌 Anclar par',
+  'pin.pinnedBtn': '📌 Par anclado',
+  'pin.jumpBtn': '📌 Acceso rápido: {amount} {from} → {to}',
+  'pin.pinnedStatus': 'Acceso rápido fijado: {from} → {to}.',
+  'pin.unpinnedStatus': 'Acceso rápido desanclado.',
+  'pin.restoredStatus': 'Acceso rápido cargado: {from} → {to}.'
 });
 
 const dictCache = new Map([['es', BASE_ES]]);

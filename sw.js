@@ -5,7 +5,7 @@
  *   estrategia estricta Network-Only (nunca se cachean en SW).
  */
 
-const CACHE_NAME = 'ratecents-shell-v2';
+const CACHE_NAME = 'ratecents-shell-v3';
 
 const APP_SHELL = [
   '/',

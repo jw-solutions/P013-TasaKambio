@@ -202,8 +202,15 @@
   "pwa.dialogLead": "Abra o RateCents em modo compacto instantâneo sem barras do navegador, mesmo com ligação instável.",
   "pwa.step1": "1. Toque no botão Partilhar (⬆) ou no menu (⋮) do navegador.",
   "pwa.step2": "2. Selecione «Adicionar ao ecrã principal» e confirme.",
-  "compact.toggleAria": "Alternar modo compacto móvel",
+  "compact.toggleAria": "Ativar vista compacta",
+  "compact.exitAria": "Sair da vista compacta",
   "compact.navProj": "Projeção X",
   "compact.navPro": "Planos Pro",
-  "compact.navFull": "Vista completa"
+  "compact.navFull": "Vista completa",
+  "pin.pinBtn": "📌 Fixar par",
+  "pin.pinnedBtn": "📌 Par fixado",
+  "pin.jumpBtn": "📌 Acesso rápido: {amount} {from} → {to}",
+  "pin.pinnedStatus": "Acesso rápido fixado: {from} → {to}.",
+  "pin.unpinnedStatus": "Acesso rápido removido.",
+  "pin.restoredStatus": "Acesso rápido carregado: {from} → {to}."
 }

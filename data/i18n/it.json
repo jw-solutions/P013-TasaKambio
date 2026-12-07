@@ -202,8 +202,15 @@
   "pwa.dialogLead": "Apri RateCents in modalità compatta istantanea senza barre del browser, anche offline.",
   "pwa.step1": "1. Tocca il pulsante Condividi (⬆) o il menu (⋮) del browser.",
   "pwa.step2": "2. Seleziona «Aggiungi alla schermata Home» e conferma.",
-  "compact.toggleAria": "Attiva/disattiva modalità compatta mobile",
+  "compact.toggleAria": "Attiva vista compatta",
+  "compact.exitAria": "Esci dalla vista compatta",
   "compact.navProj": "Proiezione X",
   "compact.navPro": "Piani Pro",
-  "compact.navFull": "Vista completa"
+  "compact.navFull": "Vista completa",
+  "pin.pinBtn": "📌 Fissa coppia",
+  "pin.pinnedBtn": "📌 Coppia fissata",
+  "pin.jumpBtn": "📌 Accesso rapido: {amount} {from} → {to}",
+  "pin.pinnedStatus": "Accesso rapido fissato: {from} → {to}.",
+  "pin.unpinnedStatus": "Accesso rapido rimosso.",
+  "pin.restoredStatus": "Accesso rapido caricato: {from} → {to}."
 }

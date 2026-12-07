@@ -13,7 +13,7 @@ import { buildDeterministicNarrative } from './projection-narrative.js';
 import { renderTrendChart } from './svg-chart.js';
 import { renderNetworkFooter } from './network-footer.js';
 import { initGa4Consent } from './ga4-consent.js';
-import { el, clearNode, cleanInput } from './dom-safe.js';
+import { el, clearNode, cleanInput, utf8ByteLength, MAX_INPUT_BYTES_UTF8 } from './dom-safe.js';
 import { initUiShell } from './ui-shell.js';
 import { initDisclosures } from './disclosure.js';
 import { initI18n, t, getIntlLocale, getCurrentLang } from './i18n.js';
@@ -22,8 +22,14 @@ import { bindDialog, openDialog, copyToClipboard } from './modal-dialog.js';
 import {
   resolveInitialPair,
   saveUserPairPreference,
+  readPinnedShortcut,
+  savePinnedShortcut,
+  clearPinnedShortcut,
+  isMatchingPinnedShortcut,
   shouldShowVeStrip
 } from './locale-context.js';
+
+const COMPACT_VIEW_STORAGE_KEY = 'rc_compact_view_v1';
 
 const VE_STRIP_ORDER = Object.freeze([
   { id: 'bcv', labelKey: 'veRefs.shortBcv', fallbackLabel: 'BCV' },
@@ -45,15 +51,44 @@ function formatDateTime(iso, locale) {
   });
 }
 
+function readCompactPreference() {
+  try {
+    const raw = localStorage.getItem(COMPACT_VIEW_STORAGE_KEY);
+    if (!raw || utf8ByteLength(raw) > MAX_INPUT_BYTES_UTF8) return null;
+    if (raw === '1') return true;
+    if (raw === '0') return false;
+  } catch {
+    /* ignore */
+  }
+  return null;
+}
+
+function saveCompactPreference(enabled) {
+  try {
+    localStorage.setItem(COMPACT_VIEW_STORAGE_KEY, enabled ? '1' : '0');
+  } catch {
+    /* ignore */
+  }
+}
+
 function initCompactMode() {
   const root = document.documentElement;
   const toggleBtn = document.getElementById('rc-compact-toggle-btn');
   const exitBtn = document.getElementById('rc-compact-exit-btn');
 
-  function applyCompact(enabled) {
+  function syncToggleLabels(enabled) {
+    if (!toggleBtn) return;
+    const label = t(enabled ? 'compact.exitAria' : 'compact.toggleAria');
+    toggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    toggleBtn.setAttribute('aria-label', label);
+    toggleBtn.setAttribute('title', label);
+  }
+
+  function applyCompact(enabled, { persist = false } = {}) {
     root.classList.toggle('is-compact-view', enabled);
-    if (toggleBtn) {
-      toggleBtn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+    syncToggleLabels(enabled);
+    if (persist) {
+      saveCompactPreference(enabled);
     }
   }
 
@@ -62,19 +97,32 @@ function initCompactMode() {
     ? window.matchMedia('(display-mode: standalone)').matches
     : false;
   const urlMode = params?.get('mode');
-  const startCompact = urlMode === 'compact' || (isStandalone && urlMode !== 'full');
-  applyCompact(startCompact);
+  const savedPref = readCompactPreference();
+  let startCompact = false;
+  if (urlMode === 'compact') {
+    startCompact = true;
+  } else if (urlMode === 'full') {
+    startCompact = false;
+  } else if (savedPref !== null) {
+    startCompact = savedPref;
+  } else if (isStandalone) {
+    startCompact = true;
+  }
+  applyCompact(startCompact, { persist: false });
 
   toggleBtn?.addEventListener('click', () => {
-    applyCompact(!root.classList.contains('is-compact-view'));
+    applyCompact(!root.classList.contains('is-compact-view'), { persist: true });
   });
   exitBtn?.addEventListener('click', () => {
-    applyCompact(false);
+    applyCompact(false, { persist: true });
+  });
+  window.addEventListener('rc:lang', () => {
+    syncToggleLabels(root.classList.contains('is-compact-view'));
   });
 }
 
 function initPwaInstall() {
-  const installBtn = document.getElementById('rc-install-app-btn');
+  const installTriggers = Array.from(document.querySelectorAll('[data-install-app-trigger]'));
   const installDialog = document.getElementById('rc-install-dialog');
   if (installDialog) {
     bindDialog(installDialog);
@@ -88,25 +136,29 @@ function initPwaInstall() {
     });
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
-      if (installBtn) installBtn.hidden = true;
+      for (const btn of installTriggers) {
+        btn.hidden = true;
+      }
     });
   }
 
-  installBtn?.addEventListener('click', async () => {
-    if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
-      try {
-        await deferredPrompt.prompt();
-        await deferredPrompt.userChoice;
-      } catch {
-        /* ignore */
+  for (const trigger of installTriggers) {
+    trigger.addEventListener('click', async () => {
+      if (deferredPrompt && typeof deferredPrompt.prompt === 'function') {
+        try {
+          await deferredPrompt.prompt();
+          await deferredPrompt.userChoice;
+        } catch {
+          /* ignore */
+        }
+        deferredPrompt = null;
+        return;
       }
-      deferredPrompt = null;
-      return;
-    }
-    if (installDialog) {
-      openDialog(installDialog, installBtn);
-    }
-  });
+      if (installDialog) {
+        openDialog(installDialog, trigger);
+      }
+    });
+  }
 }
 
 async function initHome() {
@@ -128,6 +180,9 @@ async function initHome() {
   const resultUpdated = document.getElementById('calc-result-updated');
   const spreadPill = document.getElementById('calc-spread-pill');
   const copySummaryBtn = document.getElementById('rc-copy-summary-btn');
+  const pinPairBtn = document.getElementById('rc-pin-pair-btn');
+  const pinnedBar = document.getElementById('rc-pinned-bar');
+  const pinnedJumpBtn = document.getElementById('rc-pinned-jump-btn');
   const copyStatusEl = document.getElementById('calc-copy-status');
   const quickChips = Array.from(document.querySelectorAll('.quick-chip[data-quick-amount]'));
   const statusBadge = document.getElementById('rates-status');
@@ -213,8 +268,43 @@ async function initHome() {
     opt.value = ref.id;
     veRefSelect.append(opt);
   }
-  veRefSelect.value = cfg.markets.defaultVeReference || 'bcv';
+  const validVeRefIds = new Set(Array.from(veRefSelect.options).map((o) => o.value));
+  const initialVeRef = initialCtx.source === 'pinned' && initialCtx.veRef && validVeRefIds.has(initialCtx.veRef)
+    ? initialCtx.veRef
+    : (cfg.markets.defaultVeReference || 'bcv');
+  veRefSelect.value = initialVeRef;
+  if (initialCtx.source === 'pinned' && initialCtx.amount) {
+    amountInput.value = initialCtx.amount;
+  }
   syncVeVisibility();
+
+  function syncPinnedUi() {
+    const pinned = readPinnedShortcut(undefined, validCodes, validVeRefIds);
+    const current = {
+      from: fromSelect.value,
+      to: toSelect.value,
+      veRef: veRefSelect.value
+    };
+    const isMatched = isMatchingPinnedShortcut(pinned, current);
+    if (pinPairBtn) {
+      pinPairBtn.setAttribute('aria-pressed', isMatched ? 'true' : 'false');
+      pinPairBtn.classList.toggle('is-pinned', isMatched);
+      pinPairBtn.textContent = t(isMatched ? 'pin.pinnedBtn' : 'pin.pinBtn');
+    }
+    if (pinnedBar && pinnedJumpBtn) {
+      if (pinned && !isMatched) {
+        pinnedJumpBtn.textContent = t('pin.jumpBtn', {
+          from: pinned.from,
+          to: pinned.to,
+          amount: pinned.amount
+        });
+        pinnedBar.hidden = false;
+      } else {
+        pinnedBar.hidden = true;
+      }
+    }
+  }
+  syncPinnedUi();
 
   renderNetworkFooter(footerRoot, cfg);
   initProFunnel(cfg, {
@@ -390,6 +480,7 @@ async function initHome() {
   function handlePairChange() {
     saveUserPairPreference(fromSelect.value, toSelect.value);
     syncVeVisibility();
+    syncPinnedUi();
     renderConversion();
   }
 
@@ -399,12 +490,14 @@ async function initHome() {
     renderVeStrip();
     renderConversion();
     renderHomeTrendSummary();
+    syncPinnedUi();
   });
 
   amountInput.addEventListener('input', renderConversion);
   fromSelect.addEventListener('change', handlePairChange);
   toSelect.addEventListener('change', handlePairChange);
   veRefSelect.addEventListener('change', () => {
+    syncPinnedUi();
     renderConversion();
     renderHomeTrendSummary();
   });
@@ -439,6 +532,52 @@ async function initHome() {
         }
       }
       await copyToClipboard(textToCopy, copyStatusEl, t('calc.copyOk'), t('calc.copyFail'));
+    });
+  }
+
+  if (pinPairBtn) {
+    pinPairBtn.addEventListener('click', () => {
+      const existing = readPinnedShortcut(undefined, validCodes, validVeRefIds);
+      const current = {
+        from: fromSelect.value,
+        to: toSelect.value,
+        veRef: veRefSelect.value,
+        amount: cleanInput(amountInput.value, { rejectOverflow: true }) || '100'
+      };
+      if (isMatchingPinnedShortcut(existing, current)) {
+        clearPinnedShortcut();
+        if (copyStatusEl) copyStatusEl.textContent = t('pin.unpinnedStatus');
+      } else {
+        const saved = savePinnedShortcut(current, undefined, validVeRefIds);
+        if (saved && copyStatusEl) {
+          copyStatusEl.textContent = t('pin.pinnedStatus', { from: saved.from, to: saved.to });
+        }
+      }
+      syncPinnedUi();
+    });
+  }
+
+  if (pinnedJumpBtn) {
+    pinnedJumpBtn.addEventListener('click', () => {
+      const pinned = readPinnedShortcut(undefined, validCodes, validVeRefIds);
+      if (!pinned) {
+        syncPinnedUi();
+        return;
+      }
+      fromSelect.value = pinned.from;
+      toSelect.value = pinned.to;
+      if (validVeRefIds.has(pinned.veRef)) {
+        veRefSelect.value = pinned.veRef;
+      }
+      amountInput.value = pinned.amount;
+      saveUserPairPreference(pinned.from, pinned.to);
+      syncVeVisibility();
+      syncPinnedUi();
+      renderConversion();
+      renderHomeTrendSummary();
+      if (copyStatusEl) {
+        copyStatusEl.textContent = t('pin.restoredStatus', { from: pinned.from, to: pinned.to });
+      }
     });
   }
 

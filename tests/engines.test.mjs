@@ -30,6 +30,10 @@ import {
 import {
   resolveInitialPair,
   saveUserPairPreference,
+  readPinnedShortcut,
+  savePinnedShortcut,
+  clearPinnedShortcut,
+  isMatchingPinnedShortcut,
   shouldShowVeStrip
 } from '../src/js/locale-context.js';
 import { analyzeHistory, projectToTargetDate, addDaysIso, classifyVolatility } from '../src/js/projection-engine.js';
@@ -507,4 +511,43 @@ test('projection-engine clasifica volatilityLevel (low/moderate/high) y expone a
   assert.ok(projLow.annualizedVolatilityPct < projMod.annualizedVolatilityPct);
   assert.ok(projMod.annualizedVolatilityPct < projHigh.annualizedVolatilityPct);
   assert.equal('volatilityLabel' in projHigh, false);
+});
+
+test('locale-context gestiona acceso rapido anclado (rc_pinned_shortcut_v1) con prioridad URL > Anclado > Storage', () => {
+  const validCodes = new Set(['VES', 'USD', 'EUR', 'COP', 'CLP', 'PEN']);
+  const memStore = {
+    data: new Map(),
+    getItem(k) { return this.data.get(k) ?? null; },
+    setItem(k, v) { this.data.set(k, String(v)); },
+    removeItem(k) { this.data.delete(k); }
+  };
+
+  saveUserPairPreference('EUR', 'PEN', memStore);
+  const savedPin = savePinnedShortcut({ from: 'USD', to: 'VES', veRef: 'p2p', amount: '250' }, memStore);
+  assert.deepEqual(savedPin, { from: 'USD', to: 'VES', veRef: 'p2p', amount: '250' });
+  assert.deepEqual(readPinnedShortcut(memStore, validCodes), savedPin);
+  assert.equal(isMatchingPinnedShortcut(savedPin, { from: 'USD', to: 'VES', veRef: 'p2p' }), true);
+  assert.equal(isMatchingPinnedShortcut(savedPin, { from: 'USD', to: 'VES', veRef: 'bcv' }), false);
+
+  // Acceso anclado prevalece sobre rc_user_pair_v1
+  const pinnedCtx = resolveInitialPair({ search: '', storage: memStore, lang: 'en', timeZone: 'America/New_York', validCodes });
+  assert.equal(pinnedCtx.source, 'pinned');
+  assert.equal(pinnedCtx.from, 'USD');
+  assert.equal(pinnedCtx.to, 'VES');
+  assert.equal(pinnedCtx.veRef, 'p2p');
+  assert.equal(pinnedCtx.amount, '250');
+
+  // Parametros URL prevalecen sobre acceso anclado
+  const urlCtx = resolveInitialPair({ search: '?from=COP&to=CLP', storage: memStore, lang: 'es', timeZone: 'America/Caracas', validCodes });
+  assert.equal(urlCtx.source, 'url');
+  assert.equal(urlCtx.from, 'COP');
+  assert.equal(urlCtx.to, 'CLP');
+
+  // Desanclar devuelve prioridad a rc_user_pair_v1
+  assert.equal(clearPinnedShortcut(memStore), true);
+  assert.equal(readPinnedShortcut(memStore, validCodes), null);
+  const afterClear = resolveInitialPair({ search: '', storage: memStore, lang: 'en', timeZone: 'America/New_York', validCodes });
+  assert.equal(afterClear.source, 'storage');
+  assert.equal(afterClear.from, 'EUR');
+  assert.equal(afterClear.to, 'PEN');
 });
