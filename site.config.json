@@ -215,7 +215,7 @@
       },
       {
         "id": "code-formatter",
-        "name": "Code Formatter",
+        "name": "JW Code Formatter",
         "tag": "Herramienta",
         "icon": "formatter",
         "description": "Formateador, validador y limpiador de código multi-lenguaje en cliente.",

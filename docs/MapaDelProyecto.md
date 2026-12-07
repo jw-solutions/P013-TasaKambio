@@ -1,6 +1,6 @@
 # Mapa del Proyecto — P013-TasaKambio
 
-**Última actualización:** 2026-12-07 (Fase 8A — Anclar / Acceso Rápido `rc_pinned_shortcut_v1`, Vista Compacta Fluida `rc_compact_view_v1` y SW `ratecents-shell-v3`)  
+**Última actualización:** 2026-12-07 (Fases 8A–8E cerradas — Anclar / Acceso Rápido, Vista Compacta Fluida, SW `v3`, `{CF}`/`noreferrer` y verificación E2E 4/4 dominios)  
 **Regla de gobierno:** Consultar este mapa antes de crear, mover, modificar o eliminar cualquier archivo para evaluar su radio de impacto.
 
 ---

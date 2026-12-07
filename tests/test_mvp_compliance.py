@@ -486,7 +486,8 @@ class TestRateCentsComplianceV21(unittest.TestCase):
         widget_html = widget_html_path.read_text(encoding="utf-8")
         self.assertIn('href="https://ratecents.jw-solutions.com/"', widget_html)
         self.assertIn('href="https://jw-solutions.com/"', widget_html)
-        self.assertIn('rel="noopener"', widget_html)
+        self.assertIn('rel="noopener noreferrer"', widget_html)
+        self.assertNotIn('rel="noopener"', widget_html)
         self.assertNotIn("segubot", widget_html.lower())
 
         index_html = (ROOT / "index.html").read_text(encoding="utf-8")

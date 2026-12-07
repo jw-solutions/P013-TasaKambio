@@ -20,10 +20,10 @@ const ICON_SHAPES = {
     ['line', { x1: '8', y1: '21', x2: '16', y2: '21' }]
   ],
   formatter: [
-    ['path', { d: 'M6.5 4.5C5 4.5 4.5 5.3 4.5 6.8v2.7c0 1.2-.5 2-1.5 2.5 1 .5 1.5 1.3 1.5 2.5v2.7c0 1.5.5 2.3 2 2.3' }],
-    ['path', { d: 'M11.6 9.3a3 3 0 1 0 0 5.4' }],
-    ['path', { d: 'M13.6 15.2V8.8h3.2M13.6 12h2.4' }],
-    ['path', { d: 'M17.5 4.5c1.5 0 2 .8 2 2.3v2.7c0 1.2.5 2 1.5 2.5-1 .5-1.5 1.3-1.5 2.5v2.7c0 1.5-.5 2.3-2 2.3' }]
+    ['rect', { x: '2', y: '2', width: '20', height: '20', rx: '5', 'stroke-width': '1.6' }],
+    ['path', { d: 'M8 7C6.6 7 6.3 7.8 6.3 9v1.5c0 .9-.6 1.3-1.3 1.5.7.2 1.3.6 1.3 1.5V15c0 1.2.3 2 1.7 2', 'stroke-width': '1.6' }],
+    ['path', { d: 'M16 7c1.4 0 1.7.8 1.7 2v1.5c0 .9.6 1.3 1.3 1.5-.7.2-1.3.6-1.3 1.5V15c0 1.2-.3 2-1.7 2', 'stroke-width': '1.6' }],
+    ['text', { x: '12', y: '12.4', 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: 'currentColor', stroke: 'none', 'font-size': '6.4', 'font-weight': '800' }, 'CF']
   ],
   calculator: [
     ['rect', { x: '3', y: '3', width: '18', height: '18', rx: '4' }],
@@ -52,8 +52,8 @@ function createEcoIcon(iconKey) {
   });
 
   const shapes = ICON_SHAPES[iconKey] || ICON_SHAPES.hub;
-  for (const [tag, attrs] of shapes) {
-    svg.appendChild(svgEl(tag, attrs));
+  for (const [tag, attrs, text] of shapes) {
+    svg.appendChild(svgEl(tag, attrs, text));
   }
   return svg;
 }

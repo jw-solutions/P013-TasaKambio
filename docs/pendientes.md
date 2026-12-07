@@ -1,6 +1,6 @@
 # Registro de Pendientes — P013-TasaKambio
 
-**Última actualización:** 2026-12-07 (Fase 8A completada: Anclar / Acceso Rápido, Vista Compacta Fluida y SW `v3`)  
+**Última actualización:** 2026-12-07 (Fases 8A–8E completadas y verificadas E2E en vivo)  
 **Estándar:** Doble Semáforo obligatorio (Progreso y Severidad en columnas separadas).
 
 ---
@@ -41,6 +41,7 @@
 | `O6-01` | **Ola 6 — Alineación Real de Checkout (`api.jw-solutions.com`), Adaptación Geo/Locale, Franja VE 1 Fila, Feeds RSS/JSON + CI Sindicación y Modo Compacto PWA (`100dvh`)** | ✅ | **Completada (2026-12-05):** contrato real `/api/*` en `api-client.js`/`pro-funnel.js` (`$12/$30/$99` + Trial 7d, `binance_p2p`/`paypal_checkout`/`crypto_gateway`), `locale-context.js` + `#ve-rates-strip` en 1 fila, posts con barra de retorno/relacionados + `feed.xml`/`feed.json` + `syndicate-posts.yml`, instalar PWA + modo compacto `100dvh`, `207` claves i18n en 7 idiomas (`<= 12.88 KB`), `23/23` `node --check`, `10/10` `node --test`, `16/16` `unittest`, portada `202.61 KB`, total `590.35 KB`. |
 | `O7-01` | **Ola 7 — Blindaje Responsivo v2.2 (`360px` + Escritorio `>= 768px`) y Actualización de Guía Maestra a v2.2 (`R1–R5`)** | ✅ | **Completada (2026-12-05):** Guía Maestra actualizada a v2.2 (`R1–R5`), `base.css` (`overflow-x: clip`, `min-width: 0`, `overflow-wrap: anywhere`), `components.css` (header `360px` sin recorte, `#ve-rates-strip` contenido con `overscroll-behavior-x: contain`, `.disclosure-btn` sin corte derecho, `.ecosystem-strip` `1×4` desde `>= 768px` y contenedores `1120px` centrados), `17/17` `unittest`, `10/10` `node --test`, `23/23` `node --check`, Edge `HTTP 200`. |
 | `F8A-01` | **Fase 8A — Botón "Anclar / Acceso Rápido", Vista Compacta Fluida (sin congelamiento) y Service Worker `v3`** | ✅ | **Completada (2026-12-07):** `#rc-pin-pair-btn` + `rc_pinned_shortcut_v1` + chip `#rc-pinned-jump-btn`, `#rc-mobile-install-btn` en `#rc-mobile-nav`, `html.is-compact-view` fluido sin `overflow: hidden` rígido (móvil + escritorio `600px`, `rc_compact_view_v1`), `214` claves i18n en 7 idiomas (`<= 13.26 KB`), `sw.js` en `ratecents-shell-v3`; `STATIC BUILD OK`, `24/24` `node --check`, `11/11` `node --test`, `18/18` `unittest`, portada `214.39 KB`, base `516.73 KB`, total `604.32 KB`. |
+| `F8DE-01` | **Fases 8B–8E — Pulido `noopener noreferrer` + `{CF}` en `P013`, sincronización de enlaces en `P012`/`P011`/`P001` y verificación E2E** | ✅ | **Completada (2026-12-07):** `widget.html` e `index.html` con `rel="noopener noreferrer"`, `JW Code Formatter` + `{CF}` en `network-footer.js` y `site.config.json`, `11/11` Node + `18/18` Python PASS, 4/4 dominios activos verificados `HTTP 200` en vivo. |
 
 ---
 
